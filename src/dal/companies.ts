@@ -23,6 +23,26 @@ export async function getCompanyById(
     .executeTakeFirst();
 }
 
+// Case-insensitive, so "acme" and "ACME" are the same company
+export async function getCompanyByName(
+  name: string,
+): Promise<Company | undefined> {
+  return await db
+    .selectFrom("companies")
+    .selectAll()
+    .where((eb) => eb(eb.fn("lower", ["name"]), "=", name.toLowerCase()))
+    .orderBy("id", "asc")
+    .executeTakeFirst();
+}
+
+export async function findOrCreateCompanyByName(
+  name: string,
+): Promise<Company> {
+  const existing = await getCompanyByName(name);
+  if (existing) return existing;
+  return await createCompany({ name });
+}
+
 export async function createCompany(company: NewCompany): Promise<Company> {
   return await db
     .insertInto("companies")
