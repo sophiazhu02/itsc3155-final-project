@@ -8,16 +8,32 @@ export type JobListing = {
   state: string | null
   location: string | null
   employment_type: string | null
+  url: string | null
   created_at: string
   post_count: number
   // Needs the logged-in user, so the backend doesn't send it until auth exists
   in_tracker?: boolean
 }
 
+// "Charlotte, NC", or "Remote", or whatever part of the place we have
+export function formatPlace(listing: JobListing) {
+  if (listing.city && listing.state) return `${listing.city}, ${listing.state}`
+  return listing.location ?? listing.city ?? listing.state ?? ''
+}
+
 export async function fetchJobListings(signal?: AbortSignal): Promise<JobListing[]> {
   const res = await fetch('/api/job-listings', { signal })
   if (!res.ok) {
     throw new Error(`Could not load job listings (${res.status})`)
+  }
+  return res.json()
+}
+
+export async function fetchJobListing(id: number, signal?: AbortSignal): Promise<JobListing> {
+  const res = await fetch(`/api/job-listings/${id}`, { signal })
+  if (res.status === 404) throw new Error('Job listing not found')
+  if (!res.ok) {
+    throw new Error(`Could not load the job listing (${res.status})`)
   }
   return res.json()
 }
