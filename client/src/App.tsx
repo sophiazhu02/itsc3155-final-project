@@ -1,3 +1,4 @@
+import { useState, useEffect } from 'react'
 import { Link, NavLink, Route, Routes, useLocation } from 'react-router'
 import Logo from './components/Logo'
 import Login from './pages/Login'
@@ -10,8 +11,14 @@ function Home() {
   return <h2>Welcome to CareerSquare</h2>
 }
 
-// Placeholder until login is wired up to the backend
-const currentUser = { name: 'Jesus Pichardo', email: 'jesus@charlotte.edu' }
+type User = {
+  id: number
+  name: string
+  email: string
+}
+
+// Temporary user ID for local testing
+const TEST_USER_ID = 1
 
 function initials(name: string) {
   return name
@@ -25,7 +32,30 @@ function initials(name: string) {
 export default function App() {
   const location = useLocation()
   const isLoginPage = location.pathname === '/login'
+  const [currentUser, setCurrentUser] = useState<User | null>(null)
+  const [userLoading, setUserLoading] = useState(true)
+  const [userError, setUserError] = useState('')
 
+  useEffect(() => {
+    async function loadUser() {
+      try {
+        const response = await fetch(`/api/users/${TEST_USER_ID}`)
+
+        if (!response.ok) {
+          throw new Error('Failed to load user')
+        }
+
+        const user: User = await response.json()
+        setCurrentUser(user)
+      } catch {
+        setUserError('Unable to load account information.')
+      } finally {
+        setUserLoading(false)
+      }
+    }
+
+    loadUser()
+  }, [])
   return (
     <>
       {!isLoginPage && (
@@ -39,7 +69,7 @@ export default function App() {
               <NavLink to="/jobs">Job Listings</NavLink>
             </nav>
             <NavLink to="/account" className="avatar" aria-label="Account settings">
-              {initials(currentUser.name)}
+              {currentUser ? initials(currentUser.name) : '?'}
             </NavLink>
           </div>
         </header>
@@ -51,7 +81,18 @@ export default function App() {
           <Route path="/applications" element={<Applications />} />
           <Route path="/jobs" element={<JobListings />} />
           <Route path="/jobs/:id" element={<JobListingDetail />} />
-          <Route path="/account" element={<AccountSettings user={currentUser} />} />
+          <Route
+            path="/account"
+            element={
+              userLoading ? (
+                <p>Loading account information...</p>
+              ) : currentUser ? (
+                <AccountSettings user={currentUser} />
+              ) : (
+                <p role="alert">{userError}</p>
+              )
+            }
+          />
           <Route path="/login" element={<Login />} />
         </Routes>
       </main>

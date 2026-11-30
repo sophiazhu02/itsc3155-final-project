@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 
 type Application = {
   id: number
+  jobListingId: number
   role: string
   company: string
   status: string
@@ -9,32 +10,32 @@ type Application = {
   resume: string
 }
 
-const sampleApplications: Application[] = [
-  {
-    id: 1,
-    role: 'Software Engineer Intern',
-    company: 'Northline Bank',
-    status: 'Applied',
-    appliedAt: '2026-10-21',
-    resume: 'Resume_SWE.pdf',
-  },
-  {
-    id: 2,
-    role: 'Data Analyst Intern',
-    company: 'Piedmont Health',
-    status: 'Interviewing',
-    appliedAt: '2026-10-09',
-    resume: 'Resume_Data.pdf',
-  },
-  {
-    id: 3,
-    role: 'IT Intern',
-    company: 'Lakeview Logistics',
-    status: 'Offer',
-    appliedAt: '2026-09-20',
-    resume: 'Resume_IT.pdf',
-  },
-]
+type ApiApplication = {
+  id: number
+  job_listing_id: number
+  status: string
+  applied_at: string | null
+  resume_id: number | null
+}
+
+type JobListing = {
+  id: number
+  company_id: number | null
+  title: string
+}
+
+type Company = {
+  id: number
+  name: string
+}
+
+type Resume = {
+  id: number
+  name: string
+}
+
+// Temporary user ID for local testing
+const TEST_USER_ID = 1
 
 const statuses = [
   'All',
@@ -47,15 +48,78 @@ const statuses = [
 ]
 
 export default function Applications() {
-  const [applications, setApplications] = useState(sampleApplications)
+  const [applications, setApplications] = useState<Application[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
   const [statusFilter, setStatusFilter] = useState('All')
   const [showForm, setShowForm] = useState(false)
   const [editingId, setEditingId] = useState<number | null>(null)
 
-  const [role, setRole] = useState('')
-  const [company, setCompany] = useState('')
+  const [jobListingId, setJobListingId] = useState('')
+  const [jobListings, setJobListings] = useState<JobListing[]>([])
+  const [companies, setCompanies] = useState<Company[]>([])
+  const [refreshKey, setRefreshKey] = useState(0)
+  const [saving, setSaving] = useState(false)
   const [status, setStatus] = useState('Saved')
   const [appliedAt, setAppliedAt] = useState('')
+
+  useEffect(() => {
+    async function loadApplications() {
+      try {
+        const responses = await Promise.all([
+          fetch(`/api/applications?user_id=${TEST_USER_ID}`),
+          fetch('/api/job-listings'),
+          fetch('/api/companies'),
+          fetch(`/api/resumes?user_id=${TEST_USER_ID}`),
+        ])
+
+        if (responses.some((response) => !response.ok)) {
+          throw new Error('Failed to load applications')
+        }
+
+        const [applicationData, jobData, companyData, resumeData]:
+          [ApiApplication[], JobListing[], Company[], Resume[]] =
+          await Promise.all(
+            responses.map((response) => response.json())
+          ) as [ApiApplication[], JobListing[], Company[], Resume[]]
+
+        setJobListings(jobData)
+        setCompanies(companyData)
+
+        const formattedApplications = applicationData.map((app) => {
+          const job = jobData.find(
+            (job) => job.id === app.job_listing_id
+          )
+
+          const company = companyData.find(
+            (company) => company.id === job?.company_id
+          )
+
+          const resume = resumeData.find(
+            (resume) => resume.id === app.resume_id
+          )
+
+          return {
+            id: app.id,
+            jobListingId: app.job_listing_id,
+            role: job?.title ?? 'Unknown Job',
+            company: company?.name ?? 'Unknown Company',
+            status: app.status,
+            appliedAt: app.applied_at?.slice(0, 10) ?? '',
+            resume: resume?.name ?? 'None',
+          }
+        })
+
+        setApplications(formattedApplications)
+      } catch {
+        setError('Unable to load applications. Please try again.')
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    loadApplications()
+  }, [refreshKey])
 
   const filteredApplications = applications.filter(
     (application) =>
@@ -63,82 +127,129 @@ export default function Applications() {
   )
 
 
-    function handleSaveApplication(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSaveApplication(
+    event: React.FormEvent<HTMLFormElement>
+  ) {
     event.preventDefault()
 
-    if (!role.trim() || !company.trim()) {
-        return
+    if (!jobListingId || saving || loading) {
+      return
     }
 
-    if (editingId !== null) {
-        setApplications((current) =>
-        current.map((application) =>
-            application.id === editingId
-            ? {
-                ...application,
-                role: role.trim(),
-                company: company.trim(),
-                status,
-                appliedAt,
+    setSaving(true)
+    setError('')
+
+    try {
+      const isEditing = editingId !== null
+
+      const response = await fetch(
+        isEditing
+          ? `/api/applications/${editingId}`
+          : '/api/applications',
+        {
+          method: isEditing ? 'PATCH' : 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(
+            isEditing
+              ? {
+                  status,
+                  applied_at: appliedAt || null,
                 }
-            : application
-        )
-        )
-    } else {
-        const newApplication: Application = {
-        id: Math.max(0, ...applications.map((app) => app.id)) + 1,
-        role: role.trim(),
-        company: company.trim(),
-        status,
-        appliedAt,
-        resume: 'None',
+              : {
+                  user_id: TEST_USER_ID,
+                  job_listing_id: Number(jobListingId),
+                  status,
+                  applied_at: appliedAt || null,
+                }
+          ),
         }
+      )
 
-        setApplications((current) => [...current, newApplication])
+      if (!response.ok) {
+        throw new Error('Failed to save application')
+      }
+
+      resetForm()
+      setStatusFilter('All')
+      setLoading(true)
+      setRefreshKey((current) => current + 1)
+    } catch {
+      setError('Unable to save application. Please try again.')
+    } finally {
+      setSaving(false)
     }
+  }
 
-    resetForm()
-    setStatusFilter('All')
-    }
-
-    function handleEditApplication(application: Application) {
+  function handleEditApplication(application: Application) {
     setEditingId(application.id)
-    setRole(application.role)
-    setCompany(application.company)
+    setJobListingId(String(application.jobListingId))
     setStatus(application.status)
     setAppliedAt(application.appliedAt)
     setShowForm(true)
+  }
+
+  async function handleDeleteApplication(id: number) {
+    if (saving || loading) {
+      return
     }
 
-    function handleDeleteApplication(id: number) {
     if (!window.confirm('Are you sure you want to delete this application?')) {
-        return
+      return
     }
 
-    setApplications((current) =>
-        current.filter((application) => application.id !== id)
-    )
-    }
+    setSaving(true)
+    setError('')
 
-    function resetForm() {
-    setRole('')
-    setCompany('')
+    try {
+      const response = await fetch(`/api/applications/${id}`, {
+        method: 'DELETE',
+      })
+
+      if (!response.ok) {
+        throw new Error('Failed to delete application')
+      }
+
+      if (editingId === id) {
+        resetForm()
+      }
+
+      setLoading(true)
+      setRefreshKey((current) => current + 1)
+    } catch {
+      setError('Unable to delete application. Please try again.')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  function resetForm() {
+    setJobListingId('')
     setStatus('Saved')
     setAppliedAt('')
     setEditingId(null)
     setShowForm(false)
-    }
+  }
 
 
   return (
     <section className="applications-page">
       <h1>My Applications</h1>
       <p>Track and manage your job applications.</p>
+      {loading && <p>Loading applications...</p>}
+      {error && <p role="alert">{error}</p>}
 
       <button
         type="button"
         className="add-application-button"
-        onClick={() => setShowForm(!showForm)}
+        onClick={() => {
+          if (showForm) {
+            resetForm()
+          } else {
+            setShowForm(true)
+          }
+        }}
       >
         + Add Application
       </button>
@@ -147,23 +258,26 @@ export default function Applications() {
         <form className="application-form" onSubmit={handleSaveApplication}>
           <h2>{editingId !== null ? 'Edit Application' : 'Add Application'}</h2>
 
-          <label htmlFor="application-role">Job Title</label>
-          <input
-            id="application-role"
-            type="text"
-            value={role}
-            onChange={(event) => setRole(event.target.value)}
+          <label htmlFor="application-job">Job Listing</label>
+          <select
+            id="application-job"
+            value={jobListingId}
+            onChange={(event) => setJobListingId(event.target.value)}
+            disabled={editingId !== null || saving}
             required
-          />
+          >
+            <option value="">Select a job listing</option>
 
-          <label htmlFor="application-company">Company</label>
-          <input
-            id="application-company"
-            type="text"
-            value={company}
-            onChange={(event) => setCompany(event.target.value)}
-            required
-          />
+            {jobListings.map((job) => (
+              <option key={job.id} value={job.id}>
+                {job.title} — {
+                  companies.find(
+                    (company) => company.id === job.company_id
+                  )?.name ?? 'Unknown Company'
+                }
+              </option>
+            ))}
+          </select>
 
           <label htmlFor="application-status">Status</label>
           <select
@@ -187,8 +301,12 @@ export default function Applications() {
           />
 
             <div className="form-actions">
-            <button type="submit">
-                {editingId !== null ? 'Save Changes' : 'Save Application'}
+            <button type="submit" disabled={saving || loading}>
+              {saving
+                ? 'Saving...'
+                : editingId !== null
+                  ? 'Save Changes'
+                  : 'Save Application'}
             </button>
 
             <button type="button" onClick={resetForm}>
