@@ -30,13 +30,13 @@ export default function AccountSettings({ user }: Props) {
     }
 
     // TODO: PATCH /api/users/:id once that route and auth exist
-    setPassword('')
-    setMessage('Changes saved.')
+    setError('Account updates are not available yet.')
   }
 
   function handleDelete() {
-    // TODO: DELETE /api/users/:id once that route and auth exist
-    navigate('/login')
+    setMessage('')
+    setError('Account deletion is not available yet.')
+    setConfirmingDelete(false)
   }
 
   return (
