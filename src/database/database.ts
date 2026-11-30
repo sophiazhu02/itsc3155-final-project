@@ -80,7 +80,7 @@ export interface ResumesTable {
 export interface PostsTable {
   id: Generated<number>;
   user_id: number;
-  job_listing_id: number | null;
+  job_listing_id: number;
   title: string;
   content: string;
   created_at: Generated<Date>;
