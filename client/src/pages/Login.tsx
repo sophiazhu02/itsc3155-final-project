@@ -5,10 +5,54 @@ import Logo from '../components/Logo'
 export default function Login() {
   const [isSignup, setIsSignup] = useState(false)
   const [message, setMessage] = useState('')
+  const [name, setName] = useState('')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [submitting, setSubmitting] = useState(false)
 
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    setMessage('Authentication is not implemented yet.')
+    setMessage('')
+
+    if (!isSignup) {
+      setMessage('Login is not available yet.')
+      return
+    }
+
+    setSubmitting(true)
+
+    try {
+      const response = await fetch('/api/users', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          name: name.trim(),
+          email: email.trim(),
+          password,
+        }),
+      })
+
+      const data = await response.json()
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Unable to create account.')
+      }
+
+      setIsSignup(false)
+      setName('')
+      setPassword('')
+      setMessage('Account created successfully. You can now log in.')
+    } catch (error) {
+      setMessage(
+        error instanceof Error
+          ? error.message
+          : 'Something went wrong. Please try again.'
+      )
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -59,23 +103,53 @@ export default function Login() {
             {isSignup && (
               <label>
                 Name
-                <input type="text" placeholder="Your name" required />
+                <input
+                  type="text"
+                  placeholder="Your name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  autoComplete="name"
+                  required
+                />
               </label>
             )}
 
             <label>
               Email
-              <input type="email" placeholder="you@charlotte.edu" required />
+              <input
+                type="email"
+                placeholder="you@charlotte.edu"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                autoComplete="email"
+                required
+              />
             </label>
 
             <label>
               Password
-              <input type="password" placeholder="Password" required />
+              <input
+                type="password"
+                placeholder="Password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                autoComplete={isSignup ? 'new-password' : 'current-password'}
+                minLength={isSignup ? 8 : undefined}
+                required
+              />
             </label>
 
-            <button className="submit-btn" type="submit">
-              {isSignup ? 'Sign up' : 'Log in'}
-            </button>
+          <button
+            className="submit-btn"
+            type="submit"
+            disabled={submitting}
+          >
+            {submitting
+              ? 'Please wait...'
+              : isSignup
+                ? 'Sign up'
+                : 'Log in'}
+          </button>
           </form>
 
           {message && <p role="status">{message}</p>}
