@@ -4,6 +4,7 @@ import Logo from './components/Logo'
 import Login from './pages/Login'
 import AccountSettings from './pages/AccountSettings'
 import JobListings from './pages/JobListings'
+import JobListingDetail from './pages/JobListingDetail'
 import Applications from './pages/Applications'
 
 function Home() {
@@ -79,6 +80,7 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route path="/applications" element={<Applications />} />
           <Route path="/jobs" element={<JobListings />} />
+          <Route path="/jobs/:id" element={<JobListingDetail />} />
           <Route
             path="/account"
             element={

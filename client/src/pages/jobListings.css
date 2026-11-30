@@ -1,0 +1,76 @@
+/* Styles for the Job Listings pages that index.css doesn't cover yet */
+
+.listing-card-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.back-link {
+  display: inline-block;
+  margin-bottom: 16px;
+  color: var(--accent-text);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.back-link:hover {
+  text-decoration: underline;
+}
+
+.listing-header {
+  margin-bottom: 28px;
+}
+
+.listing-header .page-title {
+  font-size: 30px;
+}
+
+.listing-header a {
+  display: inline-block;
+  margin-top: 12px;
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+.section-title {
+  font-size: 20px;
+  margin: 0 0 14px;
+}
+
+.field textarea {
+  min-height: 110px;
+  padding: 12px 14px;
+  border: 1px solid var(--input-border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 400;
+  resize: vertical;
+}
+
+.field textarea:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+  border-color: var(--accent);
+}
+
+.post-form .field + .field {
+  margin-top: 16px;
+}
+
+.post-card {
+  margin-bottom: 0;
+}
+
+.post-title {
+  font-size: 17px;
+  margin: 0 0 4px;
+}
+
+.post-content {
+  margin: 12px 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

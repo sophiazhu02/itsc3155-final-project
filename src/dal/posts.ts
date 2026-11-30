@@ -41,6 +41,37 @@ export async function getPostsByJobListing(
     .execute();
 }
 
+// A post plus its author's name. Only users.name is selected from the join,
+// so password_hash and email never leave the database.
+export type PostWithAuthor = Post & { author_name: string | null };
+
+function selectPostsWithAuthor() {
+  return db
+    .selectFrom("posts as p")
+    .leftJoin("users as u", "u.id", "p.user_id")
+    .selectAll("p")
+    .select("u.name as author_name");
+}
+
+// Newest first, for a listing's discussion board
+export async function getPostsWithAuthorByJobListing(
+  jobListingId: number,
+): Promise<PostWithAuthor[]> {
+  return await selectPostsWithAuthor()
+    .where("p.job_listing_id", "=", jobListingId)
+    .orderBy("p.created_at", "desc")
+    .orderBy("p.id", "desc")
+    .execute();
+}
+
+export async function getPostWithAuthorById(
+  id: number,
+): Promise<PostWithAuthor | undefined> {
+  return await selectPostsWithAuthor()
+    .where("p.id", "=", id)
+    .executeTakeFirst();
+}
+
 export async function createPost(post: NewPost): Promise<Post> {
   return await db
     .insertInto("posts")

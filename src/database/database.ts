@@ -29,7 +29,7 @@ export interface CompaniesTable {
 
 export interface JobListingsTable {
   id: Generated<number>;
-  company_id: number | null;
+  company_id: number;
   created_by: number | null;
   title: string;
   description: string | null;
@@ -80,7 +80,7 @@ export interface ResumesTable {
 export interface PostsTable {
   id: Generated<number>;
   user_id: number;
-  job_listing_id: number | null;
+  job_listing_id: number;
   title: string;
   content: string;
   created_at: Generated<Date>;

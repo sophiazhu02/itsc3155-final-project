@@ -1,12 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
-import { fetchJobListings, type JobListing } from '../api/jobListings'
+import { Link } from 'react-router'
+import { fetchJobListings, formatPlace, type JobListing } from '../api/jobListings'
+import AddListingForm from '../components/AddListingForm'
+import './jobListings.css'
 
 type SortOption = 'newest' | 'oldest' | 'most-posts'
-
-function formatPlace(listing: JobListing) {
-  if (listing.city && listing.state) return `${listing.city}, ${listing.state}`
-  return listing.location ?? listing.city ?? listing.state ?? ''
-}
 
 function formatAdded(timestamp: string) {
   // created_at is a full ISO timestamp, so the browser converts it to local time
@@ -24,6 +22,7 @@ export default function JobListings() {
   const [listings, setListings] = useState<JobListing[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [showAddForm, setShowAddForm] = useState(false)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -68,8 +67,30 @@ export default function JobListings() {
 
   return (
     <div className="page">
-      <h1 className="page-title">Job Listings</h1>
-      <p className="page-subtitle">Every listing has its own discussion board.</p>
+      <div className="page-header">
+        <div>
+          <h1 className="page-title">Job Listings</h1>
+          <p className="page-subtitle">Every listing has its own discussion board.</p>
+        </div>
+        <button
+          type="button"
+          className={showAddForm ? 'btn btn-secondary' : 'btn btn-primary'}
+          onClick={() => setShowAddForm((open) => !open)}
+          aria-expanded={showAddForm}
+        >
+          {showAddForm ? 'Close' : 'Add listing'}
+        </button>
+      </div>
+
+      {showAddForm && (
+        <AddListingForm
+          onCreated={(listing) => {
+            setListings((current) => [listing, ...current])
+            setShowAddForm(false)
+          }}
+          onCancel={() => setShowAddForm(false)}
+        />
+      )}
 
       <div className="listing-filters">
         <label className="search-box">
@@ -117,24 +138,26 @@ export default function JobListings() {
       ) : (
         <ul className="listing-list">
           {visible.map((listing) => (
-            <li key={listing.id} className="listing-card">
-              <div className="listing-main">
-                <h2 className="listing-title">{listing.title}</h2>
-                <p className="listing-meta">
-                  {[listing.company_name, formatPlace(listing), listing.employment_type]
-                    .filter(Boolean)
-                    .join(' · ')}
-                </p>
-              </div>
-              <div className="listing-stats">
-                <span>{listing.post_count} posts</span>
-                <span>Added {formatAdded(listing.created_at)}</span>
-                {listing.in_tracker !== undefined && (
-                  <span className={listing.in_tracker ? 'badge badge-tracked' : 'badge'}>
-                    {listing.in_tracker ? 'In your tracker' : 'Not tracked'}
-                  </span>
-                )}
-              </div>
+            <li key={listing.id}>
+              <Link to={`/jobs/${listing.id}`} className="listing-card listing-card-link">
+                <div className="listing-main">
+                  <h2 className="listing-title">{listing.title}</h2>
+                  <p className="listing-meta">
+                    {[listing.company_name, formatPlace(listing), listing.employment_type]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </p>
+                </div>
+                <div className="listing-stats">
+                  <span>{listing.post_count} posts</span>
+                  <span>Added {formatAdded(listing.created_at)}</span>
+                  {listing.in_tracker !== undefined && (
+                    <span className={listing.in_tracker ? 'badge badge-tracked' : 'badge'}>
+                      {listing.in_tracker ? 'In your tracker' : 'Not tracked'}
+                    </span>
+                  )}
+                </div>
+              </Link>
             </li>
           ))}
         </ul>

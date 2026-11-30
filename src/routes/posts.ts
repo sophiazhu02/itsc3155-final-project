@@ -3,7 +3,8 @@ import {
   getAllPosts,
   getPostById,
   getPostsByUser,
-  getPostsByJobListing,
+  getPostsWithAuthorByJobListing,
+  getPostWithAuthorById,
   createPost,
   updatePost,
   deletePost,
@@ -12,7 +13,13 @@ import {
   getCommentsByPost,
   createComment,
 } from "../dal/comments.js";
+import { getJobListingById } from "../dal/jobListings.js";
+import {
+  isPgError,
+  PG_FOREIGN_KEY_VIOLATION,
+} from "../database/pgErrors.js";
 import { HttpError } from "../middleware/errors.js";
+import { getRequestUserId } from "../middleware/currentUser.js";
 
 export const postsRouter = Router();
 
@@ -40,7 +47,7 @@ postsRouter.get("/", async (req, res) => {
     if (!Number.isInteger(jobListingId) || jobListingId < 1) {
       throw new HttpError(400, "Invalid job_listing_id");
     }
-    const posts = await getPostsByJobListing(jobListingId);
+    const posts = await getPostsWithAuthorByJobListing(jobListingId);
     return res.status(200).json(posts);
   }
 
@@ -57,10 +64,23 @@ postsRouter.get("/:id", async (req, res) => {
 });
 
 // POST /api/posts
+// Every post belongs to a job listing. Returns the post with author_name.
 postsRouter.post("/", async (req, res) => {
-  const { user_id, job_listing_id, title, content } = req.body ?? {};
+  const { job_listing_id, title, content } = req.body ?? {};
 
-  if (!user_id) throw new HttpError(400, "user_id is required");
+  const userId = getRequestUserId(req);
+  if (userId === null) throw new HttpError(400, "user_id is required");
+
+  if (job_listing_id === undefined || job_listing_id === null || job_listing_id === "") {
+    throw new HttpError(400, "job_listing_id is required");
+  }
+  const jobListingId = Number(job_listing_id);
+  const listing =
+    Number.isInteger(jobListingId) && jobListingId >= 1 && jobListingId <= 2147483647
+      ? await getJobListingById(jobListingId)
+      : undefined;
+  if (!listing) throw new HttpError(400, "Job listing not found");
+
   if (typeof title !== "string" || !title.trim()) {
     throw new HttpError(400, "title is required");
   }
@@ -68,12 +88,23 @@ postsRouter.post("/", async (req, res) => {
     throw new HttpError(400, "content is required");
   }
 
-  const post = await createPost({
-    user_id,
-    job_listing_id: job_listing_id ?? null,
-    title: title.trim(),
-    content: content.trim(),
-  });
+  let created;
+  try {
+    created = await createPost({
+      user_id: userId,
+      job_listing_id: listing.id,
+      title: title.trim(),
+      content: content.trim(),
+    });
+  } catch (err) {
+    // The listing was checked above, so this is an unknown user_id
+    if (isPgError(err, PG_FOREIGN_KEY_VIOLATION)) {
+      throw new HttpError(400, "user_id does not match a user");
+    }
+    throw err;
+  }
+
+  const post = await getPostWithAuthorById(created.id);
   res.status(201).json(post);
 });
 
