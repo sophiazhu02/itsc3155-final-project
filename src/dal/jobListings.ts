@@ -13,7 +13,7 @@ export type JobListingSummary = JobListing & {
 };
 
 export async function getJobListingSummaries(
-  filters: { companyId?: number; createdBy?: number } = {},
+  filters: { id?: number; companyId?: number; createdBy?: number } = {},
 ): Promise<JobListingSummary[]> {
   let query = db
     .selectFrom("job_listings as jl")
@@ -27,6 +27,9 @@ export async function getJobListingSummaries(
     .groupBy(["jl.id", "c.id"])
     .orderBy("jl.id", "asc");
 
+  if (filters.id !== undefined) {
+    query = query.where("jl.id", "=", filters.id);
+  }
   if (filters.companyId !== undefined) {
     query = query.where("jl.company_id", "=", filters.companyId);
   }
@@ -35,6 +38,13 @@ export async function getJobListingSummaries(
   }
 
   return await query.execute();
+}
+
+export async function getJobListingSummaryById(
+  id: number,
+): Promise<JobListingSummary | undefined> {
+  const [listing] = await getJobListingSummaries({ id });
+  return listing;
 }
 
 export async function getAllJobListings(): Promise<JobListing[]> {
