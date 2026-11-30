@@ -29,7 +29,7 @@ export interface CompaniesTable {
 
 export interface JobListingsTable {
   id: Generated<number>;
-  company_id: number | null;
+  company_id: number;
   created_by: number | null;
   title: string;
   description: string | null;
