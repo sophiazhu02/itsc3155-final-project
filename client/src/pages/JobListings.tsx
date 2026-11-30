@@ -1,13 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
-import { fetchJobListings, type JobListing } from '../api/jobListings'
+import { Link } from 'react-router'
+import { fetchJobListings, formatPlace, type JobListing } from '../api/jobListings'
 import AddListingForm from '../components/AddListingForm'
+import './jobListings.css'
 
 type SortOption = 'newest' | 'oldest' | 'most-posts'
-
-function formatPlace(listing: JobListing) {
-  if (listing.city && listing.state) return `${listing.city}, ${listing.state}`
-  return listing.location ?? listing.city ?? listing.state ?? ''
-}
 
 function formatAdded(timestamp: string) {
   // created_at is a full ISO timestamp, so the browser converts it to local time
@@ -141,24 +138,26 @@ export default function JobListings() {
       ) : (
         <ul className="listing-list">
           {visible.map((listing) => (
-            <li key={listing.id} className="listing-card">
-              <div className="listing-main">
-                <h2 className="listing-title">{listing.title}</h2>
-                <p className="listing-meta">
-                  {[listing.company_name, formatPlace(listing), listing.employment_type]
-                    .filter(Boolean)
-                    .join(' · ')}
-                </p>
-              </div>
-              <div className="listing-stats">
-                <span>{listing.post_count} posts</span>
-                <span>Added {formatAdded(listing.created_at)}</span>
-                {listing.in_tracker !== undefined && (
-                  <span className={listing.in_tracker ? 'badge badge-tracked' : 'badge'}>
-                    {listing.in_tracker ? 'In your tracker' : 'Not tracked'}
-                  </span>
-                )}
-              </div>
+            <li key={listing.id}>
+              <Link to={`/jobs/${listing.id}`} className="listing-card listing-card-link">
+                <div className="listing-main">
+                  <h2 className="listing-title">{listing.title}</h2>
+                  <p className="listing-meta">
+                    {[listing.company_name, formatPlace(listing), listing.employment_type]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </p>
+                </div>
+                <div className="listing-stats">
+                  <span>{listing.post_count} posts</span>
+                  <span>Added {formatAdded(listing.created_at)}</span>
+                  {listing.in_tracker !== undefined && (
+                    <span className={listing.in_tracker ? 'badge badge-tracked' : 'badge'}>
+                      {listing.in_tracker ? 'In your tracker' : 'Not tracked'}
+                    </span>
+                  )}
+                </div>
+              </Link>
             </li>
           ))}
         </ul>
