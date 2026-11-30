@@ -21,3 +21,30 @@ export async function fetchJobListings(signal?: AbortSignal): Promise<JobListing
   }
   return res.json()
 }
+
+// Body for POST /api/job-listings. The backend finds or creates the company by name.
+export type NewJobListing = {
+  title: string
+  company_name: string
+  city?: string
+  state?: string
+  location?: string
+  employment_type?: string
+  url?: string
+  // Temporary until sessions exist, see auth/currentUser.ts
+  user_id: number
+}
+
+export async function createJobListing(listing: NewJobListing): Promise<JobListing> {
+  const res = await fetch('/api/job-listings', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(listing),
+  })
+  if (!res.ok) {
+    // The backend sends { error: "..." } for 4xx responses
+    const body = await res.json().catch(() => null)
+    throw new Error(body?.error ?? `Could not add the listing (${res.status})`)
+  }
+  return res.json()
+}

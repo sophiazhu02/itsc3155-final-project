@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { fetchJobListings, type JobListing } from '../api/jobListings'
+import AddListingForm from '../components/AddListingForm'
 
 type SortOption = 'newest' | 'oldest' | 'most-posts'
 
@@ -24,6 +25,7 @@ export default function JobListings() {
   const [listings, setListings] = useState<JobListing[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [showAddForm, setShowAddForm] = useState(false)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -68,8 +70,30 @@ export default function JobListings() {
 
   return (
     <div className="page">
-      <h1 className="page-title">Job Listings</h1>
-      <p className="page-subtitle">Every listing has its own discussion board.</p>
+      <div className="page-header">
+        <div>
+          <h1 className="page-title">Job Listings</h1>
+          <p className="page-subtitle">Every listing has its own discussion board.</p>
+        </div>
+        <button
+          type="button"
+          className={showAddForm ? 'btn btn-secondary' : 'btn btn-primary'}
+          onClick={() => setShowAddForm((open) => !open)}
+          aria-expanded={showAddForm}
+        >
+          {showAddForm ? 'Close' : 'Add listing'}
+        </button>
+      </div>
+
+      {showAddForm && (
+        <AddListingForm
+          onCreated={(listing) => {
+            setListings((current) => [listing, ...current])
+            setShowAddForm(false)
+          }}
+          onCancel={() => setShowAddForm(false)}
+        />
+      )}
 
       <div className="listing-filters">
         <label className="search-box">
