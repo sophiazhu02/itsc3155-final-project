@@ -2,7 +2,6 @@ import { Router } from "express";
 import {
   getJobListingSummaries,
   getJobListingSummaryById,
-  getJobListingById,
   createJobListing,
   updateJobListing,
   deleteJobListing,
@@ -53,10 +52,10 @@ jobListingsRouter.get("/", async (req, res) => {
   res.status(200).json(listings);
 });
 
-// GET /api/job-listings/:id
+// GET /api/job-listings/:id (includes company_name and post_count)
 jobListingsRouter.get("/:id", async (req, res) => {
   const id = validateId(req.params.id);
-  const listing = await getJobListingById(id);
+  const listing = await getJobListingSummaryById(id);
   if (!listing) throw new HttpError(404, "Job listing not found");
   res.status(200).json(listing);
 });
