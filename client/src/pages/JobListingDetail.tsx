@@ -3,17 +3,8 @@ import { Link, useParams } from 'react-router'
 import { fetchJobListing, formatPlace, type JobListing } from '../api/jobListings'
 import { fetchPostsForListing, type Post } from '../api/posts'
 import NewPostForm from '../components/NewPostForm'
+import PostCard from '../components/PostCard'
 import './jobListings.css'
-
-function formatPostDate(timestamp: string) {
-  return new Date(timestamp).toLocaleString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit',
-  })
-}
 
 export default function JobListingDetail() {
   const { id } = useParams()
@@ -99,13 +90,16 @@ export default function JobListingDetail() {
             ) : (
               <ul className="listing-list">
                 {posts.map((post) => (
-                  <li key={post.id} className="card post-card">
-                    <h3 className="post-title">{post.title}</h3>
-                    <p className="listing-meta">
-                      {post.author_name ?? 'Unknown user'} · {formatPostDate(post.created_at)}
-                    </p>
-                    <p className="post-content">{post.content}</p>
-                  </li>
+                  <PostCard
+                    key={post.id}
+                    post={post}
+                    onUpdated={(updated) =>
+                      setPosts((current) => current.map((p) => (p.id === updated.id ? updated : p)))
+                    }
+                    onDeleted={(deletedId) =>
+                      setPosts((current) => current.filter((p) => p.id !== deletedId))
+                    }
+                  />
                 ))}
               </ul>
             )}

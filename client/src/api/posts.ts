@@ -44,3 +44,28 @@ export async function createPost(post: NewPost): Promise<Post> {
   }
   return res.json()
 }
+
+// Reads the backend's { error: "..." } message from a failed response
+async function errorFrom(res: Response, fallback: string): Promise<Error> {
+  const body = await res.json().catch(() => null)
+  return new Error(body?.error ?? `${fallback} (${res.status})`)
+}
+
+// Only the fields given are changed. Returns the post with author_name.
+export async function updatePost(
+  id: number,
+  changes: { title?: string; content?: string },
+): Promise<Post> {
+  const res = await fetch(`/api/posts/${id}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(changes),
+  })
+  if (!res.ok) throw await errorFrom(res, 'Could not save the post')
+  return res.json()
+}
+
+export async function deletePost(id: number): Promise<void> {
+  const res = await fetch(`/api/posts/${id}`, { method: 'DELETE' })
+  if (!res.ok) throw await errorFrom(res, 'Could not delete the post')
+}
