@@ -19,7 +19,7 @@ import {
   PG_FOREIGN_KEY_VIOLATION,
 } from "../database/pgErrors.js";
 import { HttpError } from "../middleware/errors.js";
-import { getRequestUserId } from "../middleware/currentUser.js";
+import { assertOwner, getRequestUserId } from "../middleware/currentUser.js";
 
 export const postsRouter = Router();
 
@@ -108,27 +108,50 @@ postsRouter.post("/", async (req, res) => {
   res.status(201).json(post);
 });
 
+// Title/content in a PATCH body: undefined means "leave it alone",
+// anything else must be non-blank text
+function optionalNonEmptyText(value: unknown, field: string): string | undefined {
+  if (value === undefined) return undefined;
+  if (typeof value !== "string") throw new HttpError(400, `${field} must be text`);
+  const trimmed = value.trim();
+  if (!trimmed) throw new HttpError(400, `${field} cannot be empty`);
+  return trimmed;
+}
+
 // PATCH /api/posts/:id
+// Returns the post with author_name, same shape as POST.
 postsRouter.patch("/:id", async (req, res) => {
   const id = validateId(req.params.id);
-  const { title, content } = req.body ?? {};
+  const existing = await getPostById(id);
+  if (!existing) throw new HttpError(404, "Post not found");
+  assertOwner(req, existing.user_id);
 
+  const { title, content } = req.body ?? {};
   const updates: { title?: string; content?: string } = {};
-  if (typeof title === "string") updates.title = title.trim();
-  if (typeof content === "string") updates.content = content.trim();
+  const newTitle = optionalNonEmptyText(title, "title");
+  const newContent = optionalNonEmptyText(content, "content");
+  if (newTitle !== undefined) updates.title = newTitle;
+  if (newContent !== undefined) updates.content = newContent;
 
   if (Object.keys(updates).length === 0) {
     throw new HttpError(400, "No valid fields to update");
   }
 
-  const post = await updatePost(id, updates);
-  if (!post) throw new HttpError(404, "Post not found");
+  const updated = await updatePost(id, updates);
+  if (!updated) throw new HttpError(404, "Post not found");
+
+  const post = await getPostWithAuthorById(id);
   res.status(200).json(post);
 });
 
 // DELETE /api/posts/:id
+// comments.post_id is ON DELETE CASCADE, so a post's comments go with it.
 postsRouter.delete("/:id", async (req, res) => {
   const id = validateId(req.params.id);
+  const existing = await getPostById(id);
+  if (!existing) throw new HttpError(404, "Post not found");
+  assertOwner(req, existing.user_id);
+
   const deleted = await deletePost(id);
   if (!deleted) throw new HttpError(404, "Post not found");
   res.status(204).send();
