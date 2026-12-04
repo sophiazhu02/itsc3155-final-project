@@ -10,7 +10,8 @@ import {
   deletePost,
 } from "../dal/posts.js";
 import {
-  getCommentsByPost,
+  getCommentsWithAuthorByPost,
+  getCommentWithAuthorById,
   createComment,
 } from "../dal/comments.js";
 import { getJobListingById } from "../dal/jobListings.js";
@@ -160,30 +161,45 @@ postsRouter.delete("/:id", async (req, res) => {
 // ── Comments (nested under posts) ─────────────────────────────────────────────
 
 // GET /api/posts/:id/comments
+// Oldest first, each with author_name.
 postsRouter.get("/:id/comments", async (req, res) => {
   const id = validateId(req.params.id);
   const post = await getPostById(id);
   if (!post) throw new HttpError(404, "Post not found");
-  const comments = await getCommentsByPost(id);
+  const comments = await getCommentsWithAuthorByPost(id);
   res.status(200).json(comments);
 });
 
 // POST /api/posts/:id/comments
+// Returns the comment with author_name.
 postsRouter.post("/:id/comments", async (req, res) => {
   const postId = validateId(req.params.id);
   const post = await getPostById(postId);
   if (!post) throw new HttpError(404, "Post not found");
 
-  const { user_id, content } = req.body ?? {};
-  if (!user_id) throw new HttpError(400, "user_id is required");
+  const userId = getRequestUserId(req);
+  if (userId === null) throw new HttpError(400, "user_id is required");
+
+  const { content } = req.body ?? {};
   if (typeof content !== "string" || !content.trim()) {
     throw new HttpError(400, "content is required");
   }
 
-  const comment = await createComment({
-    post_id: postId,
-    user_id,
-    content: content.trim(),
-  });
+  let created;
+  try {
+    created = await createComment({
+      post_id: postId,
+      user_id: userId,
+      content: content.trim(),
+    });
+  } catch (err) {
+    // The post was checked above, so this is an unknown user_id
+    if (isPgError(err, PG_FOREIGN_KEY_VIOLATION)) {
+      throw new HttpError(400, "user_id does not match a user");
+    }
+    throw err;
+  }
+
+  const comment = await getCommentWithAuthorById(created.id);
   res.status(201).json(comment);
 });
