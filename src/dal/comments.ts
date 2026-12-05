@@ -5,15 +5,6 @@ import {
   CommentUpdate,
 } from "../database/database.js";
 
-export async function getCommentsByPost(postId: number): Promise<Comment[]> {
-  return await db
-    .selectFrom("comments")
-    .selectAll()
-    .where("post_id", "=", postId)
-    .orderBy("id", "asc")
-    .execute();
-}
-
 export async function getCommentById(
   id: number,
 ): Promise<Comment | undefined> {
