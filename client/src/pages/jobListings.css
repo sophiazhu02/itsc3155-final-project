@@ -74,3 +74,25 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+/* Title row with the owner's Edit/Delete buttons */
+.post-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.post-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.btn-small {
+  padding: 6px 12px;
+  font-size: 13px;
+}
+
+.post-error {
+  margin-top: 12px;
+}
