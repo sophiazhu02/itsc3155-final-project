@@ -96,3 +96,53 @@
 .post-error {
   margin-top: 12px;
 }
+
+/* Comment thread under each post */
+.comment-thread {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.comment-thread-title {
+  font-size: 14px;
+  margin: 0 0 10px;
+}
+
+.comment-list {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+}
+
+.comment {
+  padding: 10px 0;
+}
+
+.comment + .comment {
+  border-top: 1px solid var(--border);
+}
+
+.comment-meta {
+  margin: 0;
+}
+
+.comment-content {
+  margin: 6px 0 0;
+  font-size: 14px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.field textarea.comment-input {
+  min-height: 60px;
+  padding: 8px 12px;
+}
+
+.comment-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+}
