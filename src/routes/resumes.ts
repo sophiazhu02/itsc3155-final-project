@@ -7,6 +7,7 @@ import {
   deleteResume,
 } from "../dal/resumes.js";
 import { HttpError } from "../middleware/errors.js";
+import { assertOwner, requireAuth } from "../middleware/currentUser.js";
 
 export const resumesRouter = Router();
 
@@ -18,15 +19,9 @@ function validateId(raw: string): number {
   return id;
 }
 
-// GET /api/resumes?user_id=
+// GET /api/resumes
 resumesRouter.get("/", async (req, res) => {
-  if (!req.query.user_id) {
-    throw new HttpError(400, "user_id query parameter is required");
-  }
-  const userId = Number(req.query.user_id);
-  if (!Number.isInteger(userId) || userId < 1) {
-    throw new HttpError(400, "Invalid user_id");
-  }
+  const userId = requireAuth(req);
   const resumes = await getResumesByUser(userId);
   res.status(200).json(resumes);
 });
@@ -36,6 +31,7 @@ resumesRouter.get("/:id", async (req, res) => {
   const id = validateId(req.params.id);
   const resume = await getResumeById(id);
   if (!resume) throw new HttpError(404, "Resume not found");
+  assertOwner(req, resume.user_id);
   res.status(200).json(resume);
 });
 
@@ -43,10 +39,10 @@ resumesRouter.get("/:id", async (req, res) => {
 // Note: actual file upload (to object storage) is handled separately.
 // This endpoint registers the resume metadata after the file has been stored.
 resumesRouter.post("/", async (req, res) => {
-  const { user_id, name, storage_key, original_filename, content_type } =
+  const userId = requireAuth(req);
+  const { name, storage_key, original_filename, content_type } =
     req.body ?? {};
 
-  if (!user_id) throw new HttpError(400, "user_id is required");
   if (typeof name !== "string" || !name.trim()) {
     throw new HttpError(400, "name is required");
   }
@@ -61,7 +57,7 @@ resumesRouter.post("/", async (req, res) => {
   }
 
   const resume = await createResume({
-    user_id,
+    user_id: userId,
     name: name.trim(),
     storage_key: storage_key.trim(),
     original_filename: original_filename.trim(),
@@ -73,6 +69,10 @@ resumesRouter.post("/", async (req, res) => {
 // PATCH /api/resumes/:id
 resumesRouter.patch("/:id", async (req, res) => {
   const id = validateId(req.params.id);
+  const existing = await getResumeById(id);
+  if (!existing) throw new HttpError(404, "Resume not found");
+  assertOwner(req, existing.user_id);
+
   const { name } = req.body ?? {};
 
   if (typeof name !== "string" || !name.trim()) {
@@ -87,6 +87,10 @@ resumesRouter.patch("/:id", async (req, res) => {
 // DELETE /api/resumes/:id
 resumesRouter.delete("/:id", async (req, res) => {
   const id = validateId(req.params.id);
+  const existing = await getResumeById(id);
+  if (!existing) throw new HttpError(404, "Resume not found");
+  assertOwner(req, existing.user_id);
+
   const deleted = await deleteResume(id);
   if (!deleted) throw new HttpError(404, "Resume not found");
   res.status(204).send();

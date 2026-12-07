@@ -1,6 +1,5 @@
 import { useState, type FormEvent } from 'react'
 import { createJobListing, type JobListing } from '../api/jobListings'
-import { useCurrentUserId } from '../auth/currentUser'
 
 const EMPLOYMENT_TYPES = ['Internship', 'Full-time', 'Part-time', 'Co-op']
 
@@ -10,8 +9,6 @@ type Props = {
 }
 
 export default function AddListingForm({ onCreated, onCancel }: Props) {
-  const currentUserId = useCurrentUserId()
-
   const [title, setTitle] = useState('')
   const [companyName, setCompanyName] = useState('')
   const [city, setCity] = useState('')
@@ -37,7 +34,6 @@ export default function AddListingForm({ onCreated, onCancel }: Props) {
         location,
         employment_type: employmentType,
         url,
-        user_id: currentUserId,
       })
       onCreated(listing)
     } catch (err) {

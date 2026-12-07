@@ -2,6 +2,7 @@ import { Router } from "express";
 import {
   getJobListingSummaries,
   getJobListingSummaryById,
+  getJobListingById,
   createJobListing,
   updateJobListing,
   deleteJobListing,
@@ -16,7 +17,7 @@ import {
   PG_UNIQUE_VIOLATION,
 } from "../database/pgErrors.js";
 import { HttpError } from "../middleware/errors.js";
-import { getRequestUserId } from "../middleware/currentUser.js";
+import { assertOwner, requireAuth } from "../middleware/currentUser.js";
 
 export const jobListingsRouter = Router();
 
@@ -135,7 +136,7 @@ jobListingsRouter.post("/", async (req, res) => {
   }
 
   const listingUrl = parseListingUrl(url);
-  const createdBy = getRequestUserId(req);
+  const createdBy = requireAuth(req);
   const companyId = await resolveCompanyId(company_id, company_name);
 
   let created;
@@ -173,6 +174,9 @@ jobListingsRouter.post("/", async (req, res) => {
 // PATCH /api/job-listings/:id
 jobListingsRouter.patch("/:id", async (req, res) => {
   const id = validateId(req.params.id);
+  const existing = await getJobListingById(id);
+  if (!existing) throw new HttpError(404, "Job listing not found");
+  assertOwner(req, existing.created_by);
 
   const allowedFields = [
     "title",
@@ -207,6 +211,10 @@ jobListingsRouter.patch("/:id", async (req, res) => {
 // DELETE /api/job-listings/:id
 jobListingsRouter.delete("/:id", async (req, res) => {
   const id = validateId(req.params.id);
+  const existing = await getJobListingById(id);
+  if (!existing) throw new HttpError(404, "Job listing not found");
+  assertOwner(req, existing.created_by);
+
   const deleted = await deleteJobListing(id);
   if (!deleted) throw new HttpError(404, "Job listing not found");
   res.status(204).send();

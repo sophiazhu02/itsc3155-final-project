@@ -15,9 +15,17 @@ export interface UsersTable {
   id: Generated<number>;
   name: string;
   email: string;
-  password_hash: string;
+  password_hash: string | null;
   created_at: Generated<Date>;
   updated_at: Generated<Date>;
+}
+
+export interface OAuthAccountsTable {
+  id: Generated<number>;
+  user_id: number;
+  provider: string;
+  provider_user_id: string;
+  created_at: Generated<Date>;
 }
 
 export interface CompaniesTable {
@@ -98,6 +106,7 @@ export interface CommentsTable {
 
 export interface Database {
   users: UsersTable;
+  oauth_accounts: OAuthAccountsTable;
   companies: CompaniesTable;
   job_listings: JobListingsTable;
   applications: ApplicationsTable;
@@ -111,6 +120,9 @@ export type User = Selectable<UsersTable>;
 export type PublicUser = Omit<User, "password_hash">;
 export type NewUser = Insertable<UsersTable>;
 export type UserUpdate = Updateable<UsersTable>;
+
+export type OAuthAccount = Selectable<OAuthAccountsTable>;
+export type NewOAuthAccount = Insertable<OAuthAccountsTable>;
 
 export type Company = Selectable<CompaniesTable>;
 export type NewCompany = Insertable<CompaniesTable>;

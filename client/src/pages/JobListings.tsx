@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { fetchJobListings, formatPlace, type JobListing } from '../api/jobListings'
+import { useCurrentUserId } from '../auth/currentUser'
 import AddListingForm from '../components/AddListingForm'
 import './jobListings.css'
 
@@ -15,6 +16,7 @@ function formatAdded(timestamp: string) {
 }
 
 export default function JobListings() {
+  const currentUserId = useCurrentUserId()
   const [search, setSearch] = useState('')
   const [type, setType] = useState('all')
   const [sort, setSort] = useState<SortOption>('newest')
@@ -72,14 +74,20 @@ export default function JobListings() {
           <h1 className="page-title">Job Listings</h1>
           <p className="page-subtitle">Every listing has its own discussion board.</p>
         </div>
-        <button
-          type="button"
-          className={showAddForm ? 'btn btn-secondary' : 'btn btn-primary'}
-          onClick={() => setShowAddForm((open) => !open)}
-          aria-expanded={showAddForm}
-        >
-          {showAddForm ? 'Close' : 'Add listing'}
-        </button>
+        {currentUserId !== null ? (
+          <button
+            type="button"
+            className={showAddForm ? 'btn btn-secondary' : 'btn btn-primary'}
+            onClick={() => setShowAddForm((open) => !open)}
+            aria-expanded={showAddForm}
+          >
+            {showAddForm ? 'Close' : 'Add listing'}
+          </button>
+        ) : (
+          <Link to="/login" className="btn btn-primary">
+            Log in to add listing
+          </Link>
+        )}
       </div>
 
       {showAddForm && (

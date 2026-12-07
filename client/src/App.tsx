@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react'
-import { Link, NavLink, Route, Routes, useLocation } from 'react-router'
+import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router'
+import { useAuth } from './auth/AuthContext'
 import Logo from './components/Logo'
 import Login from './pages/Login'
 import AccountSettings from './pages/AccountSettings'
@@ -10,15 +10,6 @@ import Applications from './pages/Applications'
 function Home() {
   return <h2>Welcome to CareerSquare</h2>
 }
-
-type User = {
-  id: number
-  name: string
-  email: string
-}
-
-// Temporary user ID for local testing
-const TEST_USER_ID = 1
 
 function initials(name: string) {
   return name
@@ -32,30 +23,8 @@ function initials(name: string) {
 export default function App() {
   const location = useLocation()
   const isLoginPage = location.pathname === '/login'
-  const [currentUser, setCurrentUser] = useState<User | null>(null)
-  const [userLoading, setUserLoading] = useState(true)
-  const [userError, setUserError] = useState('')
+  const { user: currentUser, loading: userLoading } = useAuth()
 
-  useEffect(() => {
-    async function loadUser() {
-      try {
-        const response = await fetch(`/api/users/${TEST_USER_ID}`)
-
-        if (!response.ok) {
-          throw new Error('Failed to load user')
-        }
-
-        const user: User = await response.json()
-        setCurrentUser(user)
-      } catch {
-        setUserError('Unable to load account information.')
-      } finally {
-        setUserLoading(false)
-      }
-    }
-
-    loadUser()
-  }, [])
   return (
     <>
       {!isLoginPage && (
@@ -68,9 +37,17 @@ export default function App() {
               <NavLink to="/applications">My Applications</NavLink>
               <NavLink to="/jobs">Job Listings</NavLink>
             </nav>
-            <NavLink to="/account" className="avatar" aria-label="Account settings">
-              {currentUser ? initials(currentUser.name) : '?'}
-            </NavLink>
+            {userLoading ? (
+              <span className="avatar" aria-label="Loading account">…</span>
+            ) : currentUser ? (
+              <NavLink to="/account" className="avatar" aria-label="Account settings">
+                {initials(currentUser.name)}
+              </NavLink>
+            ) : (
+              <NavLink to="/login" className="btn btn-secondary btn-small">
+                Log in
+              </NavLink>
+            )}
           </div>
         </header>
       )}
@@ -78,22 +55,42 @@ export default function App() {
       <main>
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/applications" element={<Applications />} />
+          <Route
+            path="/applications"
+            element={
+              userLoading ? (
+                <p className="page">Loading account information...</p>
+              ) : currentUser ? (
+                <Applications />
+              ) : (
+                <Navigate to="/login" replace />
+              )
+            }
+          />
           <Route path="/jobs" element={<JobListings />} />
           <Route path="/jobs/:id" element={<JobListingDetail />} />
           <Route
             path="/account"
             element={
               userLoading ? (
-                <p>Loading account information...</p>
+                <p className="page">Loading account information...</p>
               ) : currentUser ? (
                 <AccountSettings user={currentUser} />
               ) : (
-                <p role="alert">{userError}</p>
+                <Navigate to="/login" replace />
               )
             }
           />
-          <Route path="/login" element={<Login />} />
+          <Route
+            path="/login"
+            element={
+              !userLoading && currentUser ? (
+                <Navigate to="/jobs" replace />
+              ) : (
+                <Login />
+              )
+            }
+          />
         </Routes>
       </main>
     </>

@@ -1,26 +1,45 @@
 import type { Request } from "express";
+import "express-session";
 import { HttpError } from "./errors.js";
 
-// Until login/sessions exist, the client sends user_id in the request body.
-// TODO: once sessions land, read only req.session.userId and drop the
-// req.body fallback. Routes call these helpers, so only this file changes.
-type RequestWithSession = Request & { session?: { userId?: unknown } };
+declare module "express-session" {
+  interface SessionData {
+    userId?: number;
+    oauthState?: string;
+  }
+}
 
-// Returns the id of the user making the request, or null if none was given
+/**
+ * Returns the authenticated user's ID from the session, or null if logged out.
+ */
 export function getRequestUserId(req: Request): number | null {
-  const sessionUserId = (req as RequestWithSession).session?.userId;
-  const raw = sessionUserId ?? req.body?.user_id;
+  const raw = req.session?.userId;
   if (raw === undefined || raw === null) return null;
 
   const id = Number(raw);
   if (!Number.isInteger(id) || id < 1 || id > 2147483647) {
-    throw new HttpError(400, "Invalid user_id");
+    return null;
   }
   return id;
 }
 
-// Placeholder for ownership checks. Routes call it before editing or
-// deleting something a user owns.
-// TODO: compare ownerId with the logged-in user and throw HttpError(403)
-// when they don't match. It allows everything until auth is wired up.
-export function assertOwner(_req: Request, _ownerId: number | null): void {}
+/**
+ * Returns the authenticated user's ID or throws 401 when not logged in.
+ */
+export function requireAuth(req: Request): number {
+  const userId = getRequestUserId(req);
+  if (userId === null) {
+    throw new HttpError(401, "Authentication required");
+  }
+  return userId;
+}
+
+/**
+ * Ensures the signed-in user owns the target resource, throwing 401/403 otherwise.
+ */
+export function assertOwner(req: Request, ownerId: number | null): void {
+  const userId = requireAuth(req);
+  if (ownerId === null || userId !== ownerId) {
+    throw new HttpError(403, "Forbidden");
+  }
+}

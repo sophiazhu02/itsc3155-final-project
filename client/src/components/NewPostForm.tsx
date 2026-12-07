@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { Link } from 'react-router'
 import { createPost, type Post } from '../api/posts'
 import { useCurrentUserId } from '../auth/currentUser'
 
@@ -15,6 +16,14 @@ export default function NewPostForm({ jobListingId, onCreated }: Props) {
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
+  if (currentUserId === null) {
+    return (
+      <div className="card empty-state">
+        <Link to="/login">Log in</Link> to start a discussion post.
+      </div>
+    )
+  }
+
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     setSaving(true)
@@ -25,7 +34,6 @@ export default function NewPostForm({ jobListingId, onCreated }: Props) {
         job_listing_id: jobListingId,
         title,
         content,
-        user_id: currentUserId,
       })
       onCreated(post)
       setTitle('')

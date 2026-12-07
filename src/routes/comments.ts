@@ -5,6 +5,7 @@ import {
   deleteComment,
 } from "../dal/comments.js";
 import { HttpError } from "../middleware/errors.js";
+import { assertOwner } from "../middleware/currentUser.js";
 
 export const commentsRouter = Router();
 
@@ -27,6 +28,10 @@ commentsRouter.get("/:id", async (req, res) => {
 // PATCH /api/comments/:id
 commentsRouter.patch("/:id", async (req, res) => {
   const id = validateId(req.params.id);
+  const existing = await getCommentById(id);
+  if (!existing) throw new HttpError(404, "Comment not found");
+  assertOwner(req, existing.user_id);
+
   const { content } = req.body ?? {};
 
   if (typeof content !== "string" || !content.trim()) {
@@ -41,6 +46,10 @@ commentsRouter.patch("/:id", async (req, res) => {
 // DELETE /api/comments/:id
 commentsRouter.delete("/:id", async (req, res) => {
   const id = validateId(req.params.id);
+  const existing = await getCommentById(id);
+  if (!existing) throw new HttpError(404, "Comment not found");
+  assertOwner(req, existing.user_id);
+
   const deleted = await deleteComment(id);
   if (!deleted) throw new HttpError(404, "Comment not found");
   res.status(204).send();
