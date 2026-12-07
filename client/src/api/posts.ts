@@ -15,8 +15,6 @@ export type NewPost = {
   job_listing_id: number
   title: string
   content: string
-  // Temporary until sessions exist, see auth/currentUser.ts
-  user_id: number
 }
 
 // Newest first

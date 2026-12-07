@@ -34,9 +34,6 @@ type Resume = {
   name: string
 }
 
-// Temporary user ID for local testing
-const TEST_USER_ID = 1
-
 const statuses = [
   'All',
   'Saved',
@@ -67,10 +64,10 @@ export default function Applications() {
     async function loadApplications() {
       try {
         const responses = await Promise.all([
-          fetch(`/api/applications?user_id=${TEST_USER_ID}`),
+          fetch('/api/applications'),
           fetch('/api/job-listings'),
           fetch('/api/companies'),
-          fetch(`/api/resumes?user_id=${TEST_USER_ID}`),
+          fetch('/api/resumes'),
         ])
 
         if (responses.some((response) => !response.ok)) {
@@ -158,7 +155,6 @@ export default function Applications() {
                   applied_at: appliedAt || null,
                 }
               : {
-                  user_id: TEST_USER_ID,
                   job_listing_id: Number(jobListingId),
                   status,
                   applied_at: appliedAt || null,

@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
+import { useAuth } from '../auth/AuthContext'
 
 type Props = {
   user: { name: string; email: string }
@@ -7,6 +8,7 @@ type Props = {
 
 export default function AccountSettings({ user }: Props) {
   const navigate = useNavigate()
+  const { logout } = useAuth()
   const [name, setName] = useState(user.name)
   const [email, setEmail] = useState(user.email)
   const [password, setPassword] = useState('')
@@ -39,11 +41,20 @@ export default function AccountSettings({ user }: Props) {
     setConfirmingDelete(false)
   }
 
+  async function handleLogout() {
+    try {
+      await logout()
+      navigate('/login')
+    } catch {
+      setError('Unable to log out. Please try again.')
+    }
+  }
+
   return (
     <div className="page page-narrow">
       <div className="page-header">
         <h1 className="page-title">Account settings</h1>
-        <button type="button" className="btn btn-secondary" onClick={() => navigate('/login')}>
+        <button type="button" className="btn btn-secondary" onClick={handleLogout}>
           Log out
         </button>
       </div>

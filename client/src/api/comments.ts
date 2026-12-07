@@ -12,8 +12,6 @@ export type Comment = {
 
 export type NewComment = {
   content: string
-  // Temporary until sessions exist, see auth/currentUser.ts
-  user_id: number
 }
 
 // Reads the backend's { error: "..." } message from a failed response

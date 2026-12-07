@@ -47,8 +47,6 @@ export type NewJobListing = {
   location?: string
   employment_type?: string
   url?: string
-  // Temporary until sessions exist, see auth/currentUser.ts
-  user_id: number
 }
 
 export async function createJobListing(listing: NewJobListing): Promise<JobListing> {

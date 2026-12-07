@@ -12,6 +12,7 @@ import {
   deleteApplicationEvent,
 } from "../dal/applicationEvents.js";
 import { HttpError } from "../middleware/errors.js";
+import { assertOwner, requireAuth } from "../middleware/currentUser.js";
 
 export const applicationsRouter = Router();
 
@@ -23,15 +24,9 @@ function validateId(raw: string, label = "Application"): number {
   return id;
 }
 
-// GET /api/applications?user_id=
+// GET /api/applications
 applicationsRouter.get("/", async (req, res) => {
-  if (!req.query.user_id) {
-    throw new HttpError(400, "user_id query parameter is required");
-  }
-  const userId = Number(req.query.user_id);
-  if (!Number.isInteger(userId) || userId < 1) {
-    throw new HttpError(400, "Invalid user_id");
-  }
+  const userId = requireAuth(req);
   const applications = await getApplicationsByUser(userId);
   res.status(200).json(applications);
 });
@@ -41,23 +36,25 @@ applicationsRouter.get("/:id", async (req, res) => {
   const id = validateId(req.params.id);
   const application = await getApplicationById(id);
   if (!application) throw new HttpError(404, "Application not found");
+  assertOwner(req, application.user_id);
   res.status(200).json(application);
 });
 
 // POST /api/applications
 applicationsRouter.post("/", async (req, res) => {
-  const { user_id, job_listing_id, resume_id, status, applied_at, notes, share_insights } =
+  const userId = requireAuth(req);
+  const { job_listing_id, resume_id, status, applied_at, notes, share_insights } =
     req.body ?? {};
 
-  if (!user_id || !job_listing_id) {
-    throw new HttpError(400, "user_id and job_listing_id are required");
+  if (!job_listing_id) {
+    throw new HttpError(400, "job_listing_id is required");
   }
   if (typeof status !== "string" || !status.trim()) {
     throw new HttpError(400, "status is required");
   }
 
   const application = await createApplication({
-    user_id,
+    user_id: userId,
     job_listing_id,
     resume_id: resume_id ?? null,
     status: status.trim(),
@@ -71,6 +68,10 @@ applicationsRouter.post("/", async (req, res) => {
 // PATCH /api/applications/:id
 applicationsRouter.patch("/:id", async (req, res) => {
   const id = validateId(req.params.id);
+  const existing = await getApplicationById(id);
+  if (!existing) throw new HttpError(404, "Application not found");
+  assertOwner(req, existing.user_id);
+
   const { status, resume_id, notes, share_insights, applied_at } = req.body ?? {};
 
   const updates: Record<string, unknown> = {};
@@ -92,6 +93,10 @@ applicationsRouter.patch("/:id", async (req, res) => {
 // DELETE /api/applications/:id
 applicationsRouter.delete("/:id", async (req, res) => {
   const id = validateId(req.params.id);
+  const existing = await getApplicationById(id);
+  if (!existing) throw new HttpError(404, "Application not found");
+  assertOwner(req, existing.user_id);
+
   const deleted = await deleteApplication(id);
   if (!deleted) throw new HttpError(404, "Application not found");
   res.status(204).send();
@@ -104,6 +109,7 @@ applicationsRouter.get("/:id/events", async (req, res) => {
   const id = validateId(req.params.id);
   const application = await getApplicationById(id);
   if (!application) throw new HttpError(404, "Application not found");
+  assertOwner(req, application.user_id);
   const events = await getEventsByApplication(id);
   res.status(200).json(events);
 });
@@ -113,6 +119,7 @@ applicationsRouter.post("/:id/events", async (req, res) => {
   const applicationId = validateId(req.params.id);
   const application = await getApplicationById(applicationId);
   if (!application) throw new HttpError(404, "Application not found");
+  assertOwner(req, application.user_id);
 
   const { event_type, occurred_at, notes } = req.body ?? {};
 
@@ -134,7 +141,11 @@ applicationsRouter.post("/:id/events", async (req, res) => {
 
 // DELETE /api/applications/:id/events/:eventId
 applicationsRouter.delete("/:id/events/:eventId", async (req, res) => {
-  validateId(req.params.id); // ensure parent app id is valid
+  const applicationId = validateId(req.params.id);
+  const application = await getApplicationById(applicationId);
+  if (!application) throw new HttpError(404, "Application not found");
+  assertOwner(req, application.user_id);
+
   const eventId = validateId(req.params.eventId, "Application event");
   const deleted = await deleteApplicationEvent(eventId);
   if (!deleted) throw new HttpError(404, "Application event not found");

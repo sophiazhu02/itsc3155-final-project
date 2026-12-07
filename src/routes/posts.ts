@@ -20,7 +20,7 @@ import {
   PG_FOREIGN_KEY_VIOLATION,
 } from "../database/pgErrors.js";
 import { HttpError } from "../middleware/errors.js";
-import { assertOwner, getRequestUserId } from "../middleware/currentUser.js";
+import { assertOwner, requireAuth } from "../middleware/currentUser.js";
 
 export const postsRouter = Router();
 
@@ -69,8 +69,7 @@ postsRouter.get("/:id", async (req, res) => {
 postsRouter.post("/", async (req, res) => {
   const { job_listing_id, title, content } = req.body ?? {};
 
-  const userId = getRequestUserId(req);
-  if (userId === null) throw new HttpError(400, "user_id is required");
+  const userId = requireAuth(req);
 
   if (job_listing_id === undefined || job_listing_id === null || job_listing_id === "") {
     throw new HttpError(400, "job_listing_id is required");
@@ -177,9 +176,7 @@ postsRouter.post("/:id/comments", async (req, res) => {
   const post = await getPostById(postId);
   if (!post) throw new HttpError(404, "Post not found");
 
-  const userId = getRequestUserId(req);
-  if (userId === null) throw new HttpError(400, "user_id is required");
-
+  const userId = requireAuth(req);
   const { content } = req.body ?? {};
   if (typeof content !== "string" || !content.trim()) {
     throw new HttpError(400, "content is required");

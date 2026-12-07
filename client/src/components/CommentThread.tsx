@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { Link } from 'react-router'
 import { createComment, fetchCommentsForPost, type Comment } from '../api/comments'
 import { useCurrentUserId } from '../auth/currentUser'
 import CommentItem from './CommentItem'
@@ -41,7 +42,7 @@ export default function CommentThread({ postId }: Props) {
     setError(null)
     try {
       // Blank content is rejected by the backend, which sends back the message shown below
-      const comment = await createComment(postId, { content, user_id: currentUserId })
+      const comment = await createComment(postId, { content })
       setComments((current) => [...current, comment])
       setContent('')
     } catch (err) {
@@ -78,23 +79,29 @@ export default function CommentThread({ postId }: Props) {
         </ul>
       )}
 
-      <form className="comment-form" onSubmit={handleSubmit} noValidate>
-        <label className="field">
-          <span className="visually-hidden">Add a comment</span>
-          <textarea
-            className="comment-input"
-            placeholder="Add a comment…"
-            value={content}
-            onChange={(e) => setContent(e.target.value)}
-          />
-        </label>
-        <div className="comment-footer">
-          <p className="form-error" role="alert">{error}</p>
-          <button type="submit" className="btn btn-primary btn-small" disabled={saving}>
-            {saving ? 'Commenting…' : 'Comment'}
-          </button>
-        </div>
-      </form>
+      {currentUserId === null ? (
+        <p className="listing-meta">
+          <Link to="/login">Log in</Link> to add a comment.
+        </p>
+      ) : (
+        <form className="comment-form" onSubmit={handleSubmit} noValidate>
+          <label className="field">
+            <span className="visually-hidden">Add a comment</span>
+            <textarea
+              className="comment-input"
+              placeholder="Add a comment…"
+              value={content}
+              onChange={(e) => setContent(e.target.value)}
+            />
+          </label>
+          <div className="comment-footer">
+            <p className="form-error" role="alert">{error}</p>
+            <button type="submit" className="btn btn-primary btn-small" disabled={saving}>
+              {saving ? 'Commenting…' : 'Comment'}
+            </button>
+          </div>
+        </form>
+      )}
     </section>
   )
 }
