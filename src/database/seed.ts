@@ -5,6 +5,9 @@ import { db } from "./database.js";
 
 const DEMO_EMAIL = "demo@careersquare.dev";
 const DEMO_PASSWORD = "password123";
+// Added by hand in some local databases. Used as a second comment author
+// when present; otherwise those comments go to the demo user.
+const TEST_EMAIL = "test@charlotte.edu";
 
 const companies = [
   { name: "Northline Bank", website: "https://example.com/northline" },
@@ -33,6 +36,20 @@ const posts: [number, string, string][] = [
   [1, "Heard back", "Got an offer email last Friday, good luck everyone!"],
   [2, "C or C++?", "Does anyone know which language the coding round uses?"],
   [3, "Fully remote?", "Is this remote within the US only?"],
+];
+
+// [post index, author, content]
+const comments: [number, "demo" | "test", string][] = [
+  [0, "test", "Got mine 10 days after applying, so it should be soon."],
+  [0, "demo", "Still waiting here too. Did yours have a deadline?"],
+  [0, "test", "Yes, 7 days to finish it once the email arrives."],
+  [1, "test", "Did they ask about system design in any of them?"],
+  [1, "demo", "A little in the second technical, mostly API design."],
+  [3, "test", "Were the window functions questions timed?"],
+  [3, "demo", "About 45 minutes for four questions."],
+  [3, "test", "Thanks, that helps a lot."],
+  [5, "demo", "My recruiter said C, with some questions on pointers."],
+  [5, "test", "Same for me, nothing C++ specific."],
 ];
 
 async function seed() {
@@ -83,7 +100,7 @@ async function seed() {
       .returning("id")
       .execute();
 
-    await trx
+    const insertedPosts = await trx
       .insertInto("posts")
       .values(
         posts.map(([listingIndex, title, content]) => ({
@@ -93,11 +110,29 @@ async function seed() {
           content,
         })),
       )
+      .returning("id")
+      .execute();
+
+    const testUser = await trx
+      .selectFrom("users")
+      .select("id")
+      .where("email", "=", TEST_EMAIL)
+      .executeTakeFirst();
+
+    await trx
+      .insertInto("comments")
+      .values(
+        comments.map(([postIndex, author, content]) => ({
+          post_id: insertedPosts[postIndex].id,
+          user_id: author === "test" && testUser ? testUser.id : demoUser.id,
+          content,
+        })),
+      )
       .execute();
   });
 
   console.log(
-    `Seeded ${companies.length} companies, ${listings.length} job listings and ${posts.length} posts.`,
+    `Seeded ${companies.length} companies, ${listings.length} job listings, ${posts.length} posts and ${comments.length} comments.`,
   );
   console.log(`Demo login: ${DEMO_EMAIL} / ${DEMO_PASSWORD}`);
 }

@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { deletePost, updatePost, type Post } from '../api/posts'
 import { useCurrentUserId } from '../auth/currentUser'
+import CommentThread from './CommentThread'
 
 type Props = {
   post: Post
@@ -127,6 +128,7 @@ export default function PostCard({ post, onUpdated, onDeleted }: Props) {
       </p>
       <p className="post-content">{post.content}</p>
       {error && <p className="form-error post-error" role="alert">{error}</p>}
+      <CommentThread postId={post.id} />
     </li>
   )
 }
