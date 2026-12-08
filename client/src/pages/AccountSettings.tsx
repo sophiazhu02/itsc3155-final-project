@@ -1,27 +1,24 @@
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
 import type { AuthUser } from '../api/auth'
 import { deleteAccount, updateAccount, type AccountChanges } from '../api/users'
 import { useAuth } from '../auth/useAuth'
+import ChangePasswordDialog from '../components/ChangePasswordDialog'
 
 type Props = {
   user: AuthUser
 }
-
-// Matches the backend rule in src/routes/users.ts
-const MIN_PASSWORD_LENGTH = 8
 
 export default function AccountSettings({ user }: Props) {
   const navigate = useNavigate()
   const { logout, setUser } = useAuth()
   const [name, setName] = useState(user.name)
   const [email, setEmail] = useState(user.email)
-  const [currentPassword, setCurrentPassword] = useState('')
-  const [newPassword, setNewPassword] = useState('')
-  const [confirmPassword, setConfirmPassword] = useState('')
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
+  const [changingPassword, setChangingPassword] = useState(false)
+  const changePasswordButton = useRef<HTMLButtonElement>(null)
 
   const [confirmingDelete, setConfirmingDelete] = useState(false)
   const [deleting, setDeleting] = useState(false)
@@ -43,25 +40,6 @@ export default function AccountSettings({ user }: Props) {
     if (trimmedName !== user.name) changes.name = trimmedName
     if (trimmedEmail.toLowerCase() !== user.email) changes.email = trimmedEmail
 
-    const changingPassword =
-      user.has_password && Boolean(currentPassword || newPassword || confirmPassword)
-    if (changingPassword) {
-      if (!currentPassword) {
-        setError('Enter your current password to change it.')
-        return
-      }
-      if (newPassword.length < MIN_PASSWORD_LENGTH) {
-        setError(`New password must be at least ${MIN_PASSWORD_LENGTH} characters.`)
-        return
-      }
-      if (newPassword !== confirmPassword) {
-        setError('New passwords do not match.')
-        return
-      }
-      changes.password = newPassword
-      changes.current_password = currentPassword
-    }
-
     if (Object.keys(changes).length === 0) {
       setMessage('No changes to save.')
       return
@@ -73,15 +51,24 @@ export default function AccountSettings({ user }: Props) {
       setUser(updated)
       setName(updated.name)
       setEmail(updated.email)
-      setCurrentPassword('')
-      setNewPassword('')
-      setConfirmPassword('')
       setMessage('Changes saved')
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not save your changes.')
     } finally {
       setSaving(false)
     }
+  }
+
+  function closePasswordDialog() {
+    setChangingPassword(false)
+    changePasswordButton.current?.focus()
+  }
+
+  function handlePasswordChanged(updated: AuthUser) {
+    setUser(updated)
+    closePasswordDialog()
+    setError('')
+    setMessage('Password updated')
   }
 
   async function handleDelete() {
@@ -137,44 +124,25 @@ export default function AccountSettings({ user }: Props) {
             />
           </label>
 
-          {user.has_password ? (
-            <>
-              <label className="field">
-                Current password
-                <input
-                  type="password"
-                  value={currentPassword}
-                  onChange={(e) => setCurrentPassword(e.target.value)}
-                  autoComplete="current-password"
-                />
-                <span className="field-hint">Only needed to change your password</span>
-              </label>
-
-              <label className="field">
-                New password
-                <input
-                  type="password"
-                  value={newPassword}
-                  onChange={(e) => setNewPassword(e.target.value)}
-                  autoComplete="new-password"
-                />
-                <span className="field-hint">Leave blank to keep your current password</span>
-              </label>
-
-              <label className="field">
-                Confirm new password
-                <input
-                  type="password"
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  autoComplete="new-password"
-                />
-              </label>
-            </>
-          ) : (
+          {!user.has_password && (
             <p className="field-hint">You sign in with GitHub, so there is no password to change.</p>
           )}
         </div>
+
+        {user.has_password && (
+          <button
+            ref={changePasswordButton}
+            type="button"
+            className="btn btn-secondary account-password-button"
+            onClick={() => {
+              setMessage('')
+              setError('')
+              setChangingPassword(true)
+            }}
+          >
+            Change password
+          </button>
+        )}
 
         <div className="card-footer">
           <p className={error ? 'form-error' : 'form-success'} role="status">
@@ -185,6 +153,10 @@ export default function AccountSettings({ user }: Props) {
           </button>
         </div>
       </form>
+
+      {changingPassword && (
+        <ChangePasswordDialog onClose={closePasswordDialog} onSuccess={handlePasswordChanged} />
+      )}
 
       <section className="card card-danger">
         <div>
