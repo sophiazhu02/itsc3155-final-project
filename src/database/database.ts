@@ -87,7 +87,7 @@ export interface ResumesTable {
 
 export interface PostsTable {
   id: Generated<number>;
-  user_id: number;
+  user_id: number | null;
   job_listing_id: number;
   title: string;
   content: string;
@@ -97,7 +97,7 @@ export interface PostsTable {
 
 export interface CommentsTable {
   id: Generated<number>;
-  user_id: number;
+  user_id: number | null;
   post_id: number;
   content: string;
   created_at: Generated<Date>;

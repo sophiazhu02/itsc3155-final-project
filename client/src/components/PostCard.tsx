@@ -20,7 +20,9 @@ function formatPostDate(timestamp: string) {
 }
 
 export default function PostCard({ post, onUpdated, onDeleted }: Props) {
-  const isOwner = post.user_id === useCurrentUserId()
+  const currentUserId = useCurrentUserId()
+  // Anonymized posts have user_id null, so a logged-out visitor (null) must not match
+  const isOwner = currentUserId !== null && post.user_id === currentUserId
 
   const [editing, setEditing] = useState(false)
   const [title, setTitle] = useState(post.title)
@@ -123,7 +125,7 @@ export default function PostCard({ post, onUpdated, onDeleted }: Props) {
         )}
       </div>
       <p className="listing-meta">
-        {post.author_name ?? 'Unknown user'} · {formatPostDate(post.created_at)}
+        {post.author_name} · {formatPostDate(post.created_at)}
         {edited && ' (edited)'}
       </p>
       <p className="post-content">{post.content}</p>

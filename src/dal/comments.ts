@@ -4,6 +4,7 @@ import {
   NewComment,
   CommentUpdate,
 } from "../database/database.js";
+import { authorName } from "./users.js";
 
 export async function getCommentById(
   id: number,
@@ -15,16 +16,17 @@ export async function getCommentById(
     .executeTakeFirst();
 }
 
-// A comment plus its author's name. Only users.name is selected from the join,
+// A comment plus its author's name ("Deleted user" if the author is gone). Only
+// users.name is read from the join,
 // so password_hash and email never leave the database.
-export type CommentWithAuthor = Comment & { author_name: string | null };
+export type CommentWithAuthor = Comment & { author_name: string };
 
 function selectCommentsWithAuthor() {
   return db
     .selectFrom("comments as c")
     .leftJoin("users as u", "u.id", "c.user_id")
     .selectAll("c")
-    .select("u.name as author_name");
+    .select(authorName("u"));
 }
 
 // Oldest first, so a post's thread reads top to bottom

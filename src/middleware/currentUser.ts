@@ -1,4 +1,4 @@
-import type { Request } from "express";
+import type { Request, Response } from "express";
 import "express-session";
 import { HttpError } from "./errors.js";
 
@@ -42,4 +42,20 @@ export function assertOwner(req: Request, ownerId: number | null): void {
   if (ownerId === null || userId !== ownerId) {
     throw new HttpError(403, "Forbidden");
   }
+}
+
+/**
+ * Destroys the session and clears its cookie (logout and account deletion).
+ */
+export function endSession(req: Request, res: Response): Promise<void> {
+  return new Promise((resolve, reject) => {
+    req.session.destroy((err) => {
+      if (err) {
+        reject(err);
+        return;
+      }
+      res.clearCookie("connect.sid");
+      resolve();
+    });
+  });
 }

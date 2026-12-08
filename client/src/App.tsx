@@ -1,5 +1,5 @@
 import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router'
-import { useAuth } from './auth/AuthContext'
+import { useAuth } from './auth/useAuth'
 import Logo from './components/Logo'
 import Login from './pages/Login'
 import AccountSettings from './pages/AccountSettings'

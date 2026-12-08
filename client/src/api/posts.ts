@@ -2,13 +2,15 @@
 // author_name comes from a join on users.
 export type Post = {
   id: number
-  user_id: number
+  // null once the author deletes their account
+  user_id: number | null
   job_listing_id: number
   title: string
   content: string
   created_at: string
   updated_at: string
-  author_name: string | null
+  // "Deleted user" when user_id is null
+  author_name: string
 }
 
 export type NewPost = {

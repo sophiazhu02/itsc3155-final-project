@@ -1,44 +1,84 @@
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
-import { useAuth } from '../auth/AuthContext'
+import type { AuthUser } from '../api/auth'
+import { updateAccount, type AccountChanges } from '../api/users'
+import { useAuth } from '../auth/useAuth'
+import ChangePasswordDialog from '../components/ChangePasswordDialog'
+import DeleteAccountDialog from '../components/DeleteAccountDialog'
 
 type Props = {
-  user: { name: string; email: string }
+  user: AuthUser
 }
 
 export default function AccountSettings({ user }: Props) {
   const navigate = useNavigate()
-  const { logout } = useAuth()
+  const { logout, setUser } = useAuth()
   const [name, setName] = useState(user.name)
   const [email, setEmail] = useState(user.email)
-  const [password, setPassword] = useState('')
+  const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
-  const [confirmingDelete, setConfirmingDelete] = useState(false)
+  const [changingPassword, setChangingPassword] = useState(false)
+  const changePasswordButton = useRef<HTMLButtonElement>(null)
 
-  function handleSave(e: FormEvent<HTMLFormElement>) {
+  const [confirmingDelete, setConfirmingDelete] = useState(false)
+  const deleteButton = useRef<HTMLButtonElement>(null)
+
+  async function handleSave(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     setMessage('')
     setError('')
 
-    if (!name.trim() || !email.trim()) {
+    const trimmedName = name.trim()
+    const trimmedEmail = email.trim()
+    if (!trimmedName || !trimmedEmail) {
       setError('Name and email are required.')
       return
     }
-    // Matches the backend rule in src/routes/users.ts
-    if (password && password.length < 8) {
-      setError('Password must be at least 8 characters.')
+
+    const changes: AccountChanges = {}
+    if (trimmedName !== user.name) changes.name = trimmedName
+    if (trimmedEmail.toLowerCase() !== user.email) changes.email = trimmedEmail
+
+    if (Object.keys(changes).length === 0) {
+      setMessage('No changes to save.')
       return
     }
 
-    // TODO: PATCH /api/users/:id once that route and auth exist
-    setError('Account updates are not available yet.')
+    setSaving(true)
+    try {
+      const updated = await updateAccount(changes)
+      setUser(updated)
+      setName(updated.name)
+      setEmail(updated.email)
+      setMessage('Changes saved')
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not save your changes.')
+    } finally {
+      setSaving(false)
+    }
   }
 
-  function handleDelete() {
-    setMessage('')
-    setError('Account deletion is not available yet.')
+  function closePasswordDialog() {
+    setChangingPassword(false)
+    changePasswordButton.current?.focus()
+  }
+
+  function handlePasswordChanged(updated: AuthUser) {
+    setUser(updated)
+    closePasswordDialog()
+    setError('')
+    setMessage('Password updated')
+  }
+
+  function closeDeleteDialog() {
     setConfirmingDelete(false)
+    deleteButton.current?.focus()
+  }
+
+  function handleDeleted() {
+    navigate('/login', { replace: true })
+    setUser(null)
   }
 
   async function handleLogout() {
@@ -81,49 +121,60 @@ export default function AccountSettings({ user }: Props) {
             />
           </label>
 
-          <label className="field">
-            New password
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              autoComplete="new-password"
-            />
-            <span className="field-hint">Leave blank to keep your current password</span>
-          </label>
+          {!user.has_password && (
+            <p className="field-hint">You are signed in with GitHub, so there is no password to change.</p>
+          )}
         </div>
+
+        {user.has_password && (
+          <button
+            ref={changePasswordButton}
+            type="button"
+            className="btn btn-secondary account-password-button"
+            onClick={() => {
+              setMessage('')
+              setError('')
+              setChangingPassword(true)
+            }}
+          >
+            Change password
+          </button>
+        )}
 
         <div className="card-footer">
           <p className={error ? 'form-error' : 'form-success'} role="status">
             {error || message}
           </p>
-          <button type="submit" className="btn btn-primary">Save changes</button>
+          <button type="submit" className="btn btn-primary" disabled={saving}>
+            {saving ? 'Saving…' : 'Save changes'}
+          </button>
         </div>
       </form>
+
+      {changingPassword && (
+        <ChangePasswordDialog onClose={closePasswordDialog} onSuccess={handlePasswordChanged} />
+      )}
 
       <section className="card card-danger">
         <div>
           <h2 className="danger-title">Delete account</h2>
           <p className="danger-text">
-            Permanently removes your applications, resumes, posts and comments.
+            Permanently deletes your account, tracked applications and resumes.
           </p>
         </div>
-
-        {confirmingDelete ? (
-          <div className="danger-actions">
-            <button type="button" className="btn btn-secondary" onClick={() => setConfirmingDelete(false)}>
-              Cancel
-            </button>
-            <button type="button" className="btn btn-danger" onClick={handleDelete}>
-              Yes, delete it
-            </button>
-          </div>
-        ) : (
-          <button type="button" className="btn btn-danger" onClick={() => setConfirmingDelete(true)}>
-            Delete my account
-          </button>
-        )}
+        <button
+          ref={deleteButton}
+          type="button"
+          className="btn btn-danger"
+          onClick={() => setConfirmingDelete(true)}
+        >
+          Delete account
+        </button>
       </section>
+
+      {confirmingDelete && (
+        <DeleteAccountDialog user={user} onClose={closeDeleteDialog} onDeleted={handleDeleted} />
+      )}
     </div>
   )
 }

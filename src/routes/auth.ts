@@ -1,9 +1,9 @@
 import crypto from "node:crypto";
 import { Router, type Request } from "express";
 import bcrypt from "bcryptjs";
-import { getUserAuthByEmail, getUserById } from "../dal/users.js";
+import { getUserAuthByEmail, getSelfUserById } from "../dal/users.js";
 import { findOrCreateOAuthUser } from "../dal/oauthAccounts.js";
-import { getRequestUserId } from "../middleware/currentUser.js";
+import { endSession, getRequestUserId } from "../middleware/currentUser.js";
 import { HttpError } from "../middleware/errors.js";
 
 export const authRouter = Router();
@@ -68,7 +68,8 @@ authRouter.get("/me", async (req, res) => {
     throw new HttpError(401, "Not authenticated");
   }
 
-  const user = await getUserById(userId);
+  // A session can outlive its user (account deleted in another browser)
+  const user = await getSelfUserById(userId);
   if (!user) {
     req.session.userId = undefined;
     throw new HttpError(401, "Not authenticated");
@@ -103,19 +104,13 @@ authRouter.post("/login", async (req, res) => {
   await establishUserSession(req, user.id);
 
   const { password_hash: _, ...publicUser } = user;
-  res.status(200).json(publicUser);
+  res.status(200).json({ ...publicUser, has_password: true });
 });
 
 // POST /api/auth/logout
-authRouter.post("/logout", (req, res, next) => {
-  req.session.destroy((err) => {
-    if (err) {
-      next(err);
-      return;
-    }
-    res.clearCookie("connect.sid");
-    res.status(204).send();
-  });
+authRouter.post("/logout", async (req, res) => {
+  await endSession(req, res);
+  res.status(204).send();
 });
 
 // GET /api/auth/github
