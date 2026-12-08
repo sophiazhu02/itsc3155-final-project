@@ -4,6 +4,7 @@ import {
   NewPost,
   PostUpdate,
 } from "../database/database.js";
+import { authorName } from "./users.js";
 
 export async function getAllPosts(): Promise<Post[]> {
   return await db
@@ -41,16 +42,17 @@ export async function getPostsByJobListing(
     .execute();
 }
 
-// A post plus its author's name. Only users.name is selected from the join,
+// A post plus its author's name ("Deleted user" if the author is gone). Only
+// users.name is read from the join,
 // so password_hash and email never leave the database.
-export type PostWithAuthor = Post & { author_name: string | null };
+export type PostWithAuthor = Post & { author_name: string };
 
 function selectPostsWithAuthor() {
   return db
     .selectFrom("posts as p")
     .leftJoin("users as u", "u.id", "p.user_id")
     .selectAll("p")
-    .select("u.name as author_name");
+    .select(authorName("u"));
 }
 
 // Newest first, for a listing's discussion board
