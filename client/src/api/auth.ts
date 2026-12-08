@@ -4,6 +4,8 @@ export type AuthUser = {
   email: string
   created_at: string
   updated_at: string
+  // false for GitHub-only accounts
+  has_password: boolean
 }
 
 export async function fetchCurrentUser(signal?: AbortSignal): Promise<AuthUser | null> {

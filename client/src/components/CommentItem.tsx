@@ -19,7 +19,9 @@ function formatCommentDate(timestamp: string) {
 }
 
 export default function CommentItem({ comment, onUpdated, onDeleted }: Props) {
-  const isOwner = comment.user_id === useCurrentUserId()
+  const currentUserId = useCurrentUserId()
+  // Anonymized comments have user_id null, so a logged-out visitor (null) must not match
+  const isOwner = currentUserId !== null && comment.user_id === currentUserId
 
   const [editing, setEditing] = useState(false)
   const [content, setContent] = useState(comment.content)
@@ -98,7 +100,7 @@ export default function CommentItem({ comment, onUpdated, onDeleted }: Props) {
     <li className="comment">
       <div className="post-header">
         <p className="listing-meta comment-meta">
-          <strong>{comment.author_name ?? 'Unknown user'}</strong> · {formatCommentDate(comment.created_at)}
+          <strong>{comment.author_name}</strong> · {formatCommentDate(comment.created_at)}
           {edited && ' (edited)'}
         </p>
         {isOwner && (
