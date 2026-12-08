@@ -125,7 +125,7 @@ export default function AccountSettings({ user }: Props) {
           </label>
 
           {!user.has_password && (
-            <p className="field-hint">You sign in with GitHub, so there is no password to change.</p>
+            <p className="field-hint">You are signed in with GitHub, so there is no password to change.</p>
           )}
         </div>
 
