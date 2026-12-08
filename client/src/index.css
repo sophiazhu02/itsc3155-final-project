@@ -362,6 +362,35 @@ body {
   gap: 16px;
 }
 
+.modal .btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.modal-lead {
+  font-size: 17px;
+  font-weight: 600;
+  margin: 0 0 8px;
+}
+
+.modal-text {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 0 0 18px;
+}
+
+.modal-checkbox {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.modal-checkbox input {
+  margin-top: 2px;
+}
+
 .modal-error {
   margin-top: 14px;
 }

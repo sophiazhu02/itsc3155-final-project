@@ -1,9 +1,10 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
 import type { AuthUser } from '../api/auth'
-import { deleteAccount, updateAccount, type AccountChanges } from '../api/users'
+import { updateAccount, type AccountChanges } from '../api/users'
 import { useAuth } from '../auth/useAuth'
 import ChangePasswordDialog from '../components/ChangePasswordDialog'
+import DeleteAccountDialog from '../components/DeleteAccountDialog'
 
 type Props = {
   user: AuthUser
@@ -21,8 +22,7 @@ export default function AccountSettings({ user }: Props) {
   const changePasswordButton = useRef<HTMLButtonElement>(null)
 
   const [confirmingDelete, setConfirmingDelete] = useState(false)
-  const [deleting, setDeleting] = useState(false)
-  const [deleteError, setDeleteError] = useState('')
+  const deleteButton = useRef<HTMLButtonElement>(null)
 
   async function handleSave(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -71,17 +71,14 @@ export default function AccountSettings({ user }: Props) {
     setMessage('Password updated')
   }
 
-  async function handleDelete() {
-    setDeleting(true)
-    setDeleteError('')
-    try {
-      await deleteAccount()
-      navigate('/login', { replace: true })
-      setUser(null)
-    } catch (err) {
-      setDeleteError(err instanceof Error ? err.message : 'Could not delete your account.')
-      setDeleting(false)
-    }
+  function closeDeleteDialog() {
+    setConfirmingDelete(false)
+    deleteButton.current?.focus()
+  }
+
+  function handleDeleted() {
+    navigate('/login', { replace: true })
+    setUser(null)
   }
 
   async function handleLogout() {
@@ -161,42 +158,23 @@ export default function AccountSettings({ user }: Props) {
       <section className="card card-danger">
         <div>
           <h2 className="danger-title">Delete account</h2>
-          {confirmingDelete ? (
-            <p className="form-error" role="alert">
-              This permanently deletes your account, your tracked applications and your
-              resumes. Your posts and comments will stay, shown as 'Deleted user.'
-            </p>
-          ) : (
-            <p className="danger-text">
-              Permanently deletes your account, tracked applications and resumes.
-            </p>
-          )}
-          {deleteError && <p className="form-error" role="alert">{deleteError}</p>}
+          <p className="danger-text">
+            Permanently deletes your account, tracked applications and resumes.
+          </p>
         </div>
-
-        {confirmingDelete ? (
-          <div className="danger-actions">
-            <button
-              type="button"
-              className="btn btn-secondary"
-              onClick={() => {
-                setConfirmingDelete(false)
-                setDeleteError('')
-              }}
-              disabled={deleting}
-            >
-              Cancel
-            </button>
-            <button type="button" className="btn btn-danger" onClick={handleDelete} disabled={deleting}>
-              {deleting ? 'Deleting…' : 'Yes, delete my account'}
-            </button>
-          </div>
-        ) : (
-          <button type="button" className="btn btn-danger" onClick={() => setConfirmingDelete(true)}>
-            Delete account
-          </button>
-        )}
+        <button
+          ref={deleteButton}
+          type="button"
+          className="btn btn-danger"
+          onClick={() => setConfirmingDelete(true)}
+        >
+          Delete account
+        </button>
       </section>
+
+      {confirmingDelete && (
+        <DeleteAccountDialog user={user} onClose={closeDeleteDialog} onDeleted={handleDeleted} />
+      )}
     </div>
   )
 }

@@ -182,8 +182,26 @@ usersRouter.patch("/me", async (req, res) => {
 // DELETE /api/users/me
 // Deletes the account, its applications, resumes and GitHub link. Job
 // listings stay; posts and comments stay as "Deleted user". Logs out.
+// Body: { password }, required unless the account is GitHub-only.
 usersRouter.delete("/me", async (req, res) => {
   const userId = requireAuth(req);
+
+  const existing = await getUserAuthById(userId);
+  if (!existing) {
+    await endSession(req, res);
+    throw new HttpError(401, "Authentication required");
+  }
+
+  if (existing.password_hash !== null) {
+    const { password } = req.body ?? {};
+    if (typeof password !== "string" || !password) {
+      throw new HttpError(400, "Enter your password to delete your account.");
+    }
+    // 400, not 401: the user is still logged in
+    const valid = await bcrypt.compare(password, existing.password_hash);
+    if (!valid) throw new HttpError(400, "Password is incorrect.");
+  }
+
   const deleted = await deleteUserAccount(userId);
 
   await endSession(req, res);

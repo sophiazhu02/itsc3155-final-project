@@ -24,8 +24,12 @@ export async function updateAccount(changes: AccountChanges): Promise<AuthUser> 
   return res.json()
 }
 
-// Also ends the session on the server
-export async function deleteAccount(): Promise<void> {
-  const res = await fetch('/api/users/me', { method: 'DELETE' })
+// Also ends the session on the server. password is required unless the account is GitHub-only.
+export async function deleteAccount(password?: string): Promise<void> {
+  const res = await fetch('/api/users/me', {
+    method: 'DELETE',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(password ? { password } : {}),
+  })
   if (!res.ok) throw await errorFrom(res, 'Could not delete your account')
 }
