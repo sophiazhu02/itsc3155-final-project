@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { Link } from 'react-router'
 
 type Application = {
   id: number
@@ -8,6 +9,7 @@ type Application = {
   status: string
   appliedAt: string
   resume: string
+  notes: string
 }
 
 type ApiApplication = {
@@ -16,6 +18,7 @@ type ApiApplication = {
   status: string
   applied_at: string | null
   resume_id: number | null
+  notes: string | null
 }
 
 type JobListing = {
@@ -59,6 +62,7 @@ export default function Applications() {
   const [saving, setSaving] = useState(false)
   const [status, setStatus] = useState('Saved')
   const [appliedAt, setAppliedAt] = useState('')
+  const [notes, setNotes] = useState('')
 
   useEffect(() => {
     async function loadApplications() {
@@ -104,6 +108,7 @@ export default function Applications() {
             status: app.status,
             appliedAt: app.applied_at?.slice(0, 10) ?? '',
             resume: resume?.name ?? 'None',
+            notes: app.notes ?? '',
           }
         })
 
@@ -153,11 +158,13 @@ export default function Applications() {
               ? {
                   status,
                   applied_at: appliedAt || null,
+                  notes: notes.trim() || null,
                 }
               : {
                   job_listing_id: Number(jobListingId),
                   status,
                   applied_at: appliedAt || null,
+                  notes: notes.trim() || null,
                 }
           ),
         }
@@ -184,6 +191,7 @@ export default function Applications() {
     setStatus(application.status)
     setAppliedAt(application.appliedAt)
     setShowForm(true)
+    setNotes(application.notes)
   }
 
   async function handleDeleteApplication(id: number) {
@@ -226,6 +234,7 @@ export default function Applications() {
     setAppliedAt('')
     setEditingId(null)
     setShowForm(false)
+    setNotes('')
   }
 
 
@@ -296,6 +305,14 @@ export default function Applications() {
             onChange={(event) => setAppliedAt(event.target.value)}
           />
 
+          <label htmlFor="application-notes">Notes</label>
+          <textarea
+            id="application-notes"
+            value={notes}
+            onChange={(event) => setNotes(event.target.value)}
+            rows={4}
+            placeholder="Add notes about this application"
+          />
             <div className="form-actions">
             <button type="submit" disabled={saving || loading}>
               {saving
@@ -336,6 +353,7 @@ export default function Applications() {
             <th>Status</th>
             <th>Applied</th>
             <th>Resume</th>
+            <th>Notes</th>
             <th>Actions</th>
           </tr>
         </thead>
@@ -343,12 +361,19 @@ export default function Applications() {
           {filteredApplications.map((application) => (
             <tr key={application.id}>
               <td>
-                <strong>{application.role}</strong>
+                <strong>
+                  <Link to={`/jobs/${application.jobListingId}`}>
+                    {application.role}
+                  </Link>
+                </strong>
                 <div>{application.company}</div>
               </td>
               <td>{application.status}</td>
               <td>{application.appliedAt || '—'}</td>
               <td>{application.resume}</td>
+              <td className="application-notes">
+                {application.notes || '—'}
+              </td>
                 <td>
                 <div className="application-actions">
                     <button

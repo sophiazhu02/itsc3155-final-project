@@ -839,13 +839,28 @@ body {
 }
 
 .application-form input,
-.application-form select {
+.application-form select,
+.application-form textarea {
   padding: 10px;
   border: 1px solid #ccc;
   border-radius: 5px;
   background-color: white;
   color: #333;
   font: inherit;
+}
+
+.application-form textarea {
+  resize: vertical;
+}
+
+.applications-table .application-notes {
+  max-width: 240px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.applications-table td a {
+  text-decoration: underline;
 }
 
 .form-actions {
