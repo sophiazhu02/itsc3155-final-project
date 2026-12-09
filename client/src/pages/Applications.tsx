@@ -1,5 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router'
+import { request } from '../api/request'
+import { resumeFileUrl, type Resume } from '../api/resumes'
 
 type Application = {
   id: number
@@ -8,6 +10,7 @@ type Application = {
   company: string
   status: string
   appliedAt: string
+  resumeId: number | null
   resume: string
   notes: string
 }
@@ -28,11 +31,6 @@ type JobListing = {
 }
 
 type Company = {
-  id: number
-  name: string
-}
-
-type Resume = {
   id: number
   name: string
 }
@@ -58,10 +56,12 @@ export default function Applications() {
   const [jobListingId, setJobListingId] = useState('')
   const [jobListings, setJobListings] = useState<JobListing[]>([])
   const [companies, setCompanies] = useState<Company[]>([])
+  const [resumes, setResumes] = useState<Resume[] | null>(null)
   const [refreshKey, setRefreshKey] = useState(0)
   const [saving, setSaving] = useState(false)
   const [status, setStatus] = useState('Saved')
   const [appliedAt, setAppliedAt] = useState('')
+  const [resumeId, setResumeId] = useState('')
   const [notes, setNotes] = useState('')
 
   useEffect(() => {
@@ -86,6 +86,7 @@ export default function Applications() {
 
         setJobListings(jobData)
         setCompanies(companyData)
+        setResumes(resumeData)
 
         const formattedApplications = applicationData.map((app) => {
           const job = jobData.find(
@@ -107,6 +108,7 @@ export default function Applications() {
             company: company?.name ?? 'Unknown Company',
             status: app.status,
             appliedAt: app.applied_at?.slice(0, 10) ?? '',
+            resumeId: resume?.id ?? null,
             resume: resume?.name ?? 'None',
             notes: app.notes ?? '',
           }
@@ -144,7 +146,7 @@ export default function Applications() {
     try {
       const isEditing = editingId !== null
 
-      const response = await fetch(
+      await request(
         isEditing
           ? `/api/applications/${editingId}`
           : '/api/applications',
@@ -158,28 +160,27 @@ export default function Applications() {
               ? {
                   status,
                   applied_at: appliedAt || null,
+                  resume_id: resumeId ? Number(resumeId) : null,
                   notes: notes.trim() || null,
                 }
               : {
                   job_listing_id: Number(jobListingId),
                   status,
                   applied_at: appliedAt || null,
+                  resume_id: resumeId ? Number(resumeId) : null,
                   notes: notes.trim() || null,
                 }
           ),
-        }
+        },
+        'Unable to save application. Please try again.'
       )
-
-      if (!response.ok) {
-        throw new Error('Failed to save application')
-      }
 
       resetForm()
       setStatusFilter('All')
       setLoading(true)
       setRefreshKey((current) => current + 1)
-    } catch {
-      setError('Unable to save application. Please try again.')
+    } catch (err) {
+      setError((err as Error).message)
     } finally {
       setSaving(false)
     }
@@ -190,6 +191,7 @@ export default function Applications() {
     setJobListingId(String(application.jobListingId))
     setStatus(application.status)
     setAppliedAt(application.appliedAt)
+    setResumeId(String(application.resumeId ?? ''))
     setShowForm(true)
     setNotes(application.notes)
   }
@@ -232,6 +234,7 @@ export default function Applications() {
     setJobListingId('')
     setStatus('Saved')
     setAppliedAt('')
+    setResumeId('')
     setEditingId(null)
     setShowForm(false)
     setNotes('')
@@ -305,6 +308,25 @@ export default function Applications() {
             onChange={(event) => setAppliedAt(event.target.value)}
           />
 
+          <label htmlFor="application-resume">Resume</label>
+          <select
+            id="application-resume"
+            value={resumeId}
+            onChange={(event) => setResumeId(event.target.value)}
+          >
+            <option value="">None</option>
+            {resumes?.map((resume) => (
+              <option key={resume.id} value={resume.id}>
+                {resume.name}
+              </option>
+            ))}
+          </select>
+          {resumes?.length === 0 && (
+            <span className="field-hint">
+              No resumes yet. <Link to="/resumes">Upload one</Link>
+            </span>
+          )}
+
           <label htmlFor="application-notes">Notes</label>
           <textarea
             id="application-notes"
@@ -370,7 +392,19 @@ export default function Applications() {
               </td>
               <td>{application.status}</td>
               <td>{application.appliedAt || '—'}</td>
-              <td>{application.resume}</td>
+              <td className="application-notes">
+                {application.resumeId === null ? (
+                  'None'
+                ) : (
+                  <a
+                    href={resumeFileUrl(application.resumeId)}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    {application.resume}
+                  </a>
+                )}
+              </td>
               <td className="application-notes">
                 {application.notes || '—'}
               </td>
