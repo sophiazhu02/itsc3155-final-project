@@ -17,8 +17,8 @@ export interface OAuthProfileInput {
 }
 
 /**
- * Finds the user linked to an OAuth account, or links/creates a user by
- * verified email inside a single transaction.
+ * Finds the user linked to an OAuth account or creates a new user.
+ * Rejects email conflicts to prevent automatic account linking.
  */
 export async function findOrCreateOAuthUser(
   profile: OAuthProfileInput,
