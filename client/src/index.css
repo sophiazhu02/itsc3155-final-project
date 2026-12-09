@@ -998,143 +998,40 @@ textarea:focus-visible {
 
 /* ---------- Login & signup ---------- */
 
+/* Fixed top offset, so the header stays put when the form changes height */
 .auth-page {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  min-height: 100vh;
-  background: var(--canvas);
-}
-
-.auth-left {
-  display: flex;
-  flex-direction: column;
-  padding: var(--space-section);
-  background: var(--mint-50);
-  border-right: 1px solid var(--mint-200);
-}
-
-/* One centered column, so the logo, headline and preview share a left edge */
-.auth-left > * {
-  width: 100%;
-  max-width: 480px;
-  margin-inline: auto;
-}
-
-.brand {
-  margin-block: 0;
-  line-height: 1;
-}
-
-.auth-left h1 {
-  margin-block: auto var(--space-md);
-  font-size: clamp(var(--text-title), 2.8vw, var(--text-display));
-  line-height: 1.2;
-}
-
-.auth-left p {
-  margin-block: 0 var(--space-xxl);
-  color: var(--body);
-}
-
-/* Static sample of the tracker */
-.auth-preview {
-  margin-block: 0 auto;
-  padding: 0;
-  list-style: none;
-  background: var(--canvas);
-  border: var(--border-card);
-  border-radius: var(--radius-card);
-}
-
-.auth-preview li {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--space-md);
-  padding: var(--space-md) var(--space-lg);
-}
-
-.auth-preview li + li {
-  border-top: var(--border-row);
-}
-
-.auth-preview strong,
-.auth-preview div > span {
-  display: block;
-  font-size: var(--text-sm);
-}
-
-.auth-preview strong {
-  color: var(--ink);
-}
-
-.auth-preview div > span {
-  color: var(--muted);
-  font-size: var(--text-ui-sm);
-}
-
-/* Fixed top offset, so the tabs stay put when the form changes height */
-.auth-right {
   display: flex;
   align-items: flex-start;
   justify-content: center;
-  padding: max(var(--space-section), calc(50vh - 280px)) var(--space-section) var(--space-section);
+  min-height: 100vh;
+  padding: var(--space-section) var(--space-lg);
+  background: var(--canvas);
 }
 
 .auth-form {
   width: 100%;
-  max-width: 400px;
+  max-width: 360px;
 }
 
-.auth-tabs {
-  display: flex;
+.auth-header {
   margin-bottom: var(--space-xl);
-  border-bottom: var(--border-card);
+  text-align: center;
 }
 
-.auth-tabs button {
-  flex: 1;
-  min-height: 44px;
-  margin-bottom: -1px;
-  padding: var(--space-xs);
-  border: 0;
-  border-bottom: 3px solid transparent;
-  background: transparent;
-  color: var(--muted);
-  font-size: var(--text-sm);
-  font-weight: 700;
-}
-
-.auth-tabs button:hover {
-  background: var(--mint-50);
-  color: var(--primary-deep);
-}
-
-.auth-tabs button.active {
-  border-bottom-color: var(--primary);
-  color: var(--primary-deep);
-}
-
-.auth-form h2 {
-  margin: 0 0 var(--space-xxs);
-  font-size: var(--text-title);
-  line-height: 1.25;
-}
-
-.auth-form p {
-  margin: 0 0 var(--space-lg);
-  color: var(--muted);
-  font-size: var(--text-sm);
+.auth-header h1 {
+  margin: var(--space-md) 0 0;
+  font-size: var(--text-heading);
 }
 
 /* Login, signup and GitHub messages */
 .auth-form p[role="status"] {
-  margin: var(--space-md) 0 0;
+  margin: 0 0 var(--space-md);
   padding: var(--space-sm) var(--space-md);
   border: var(--border-card);
   border-radius: var(--radius-card);
   background: var(--canvas-soft);
   color: var(--ink);
+  font-size: var(--text-sm);
   font-weight: 500;
 }
 
@@ -1172,6 +1069,26 @@ textarea:focus-visible {
   flex: 1;
   height: 1px;
   background: var(--hairline-strong);
+}
+
+.auth-switch {
+  margin: var(--space-lg) 0 0;
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
+.auth-switch button {
+  padding: var(--space-xs) 0;
+  border: 0;
+  background: none;
+  color: var(--primary);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.auth-switch button:hover {
+  color: var(--primary-deep);
 }
 
 /* ---------- Small screens ---------- */
@@ -1213,37 +1130,6 @@ textarea:focus-visible {
 
   .applications-table .application-notes {
     min-width: 160px;
-  }
-
-  .auth-page {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto 1fr;
-  }
-
-  .auth-left {
-    padding: var(--space-lg);
-    border-right: 0;
-    border-bottom: 1px solid var(--mint-200);
-  }
-
-  .auth-left h1 {
-    margin-block: var(--space-md) 0;
-    font-size: var(--text-heading);
-  }
-
-  .auth-left > *,
-  .auth-form {
-    max-width: 400px;
-  }
-
-  .auth-left p,
-  .auth-preview {
-    display: none;
-  }
-
-  .auth-right {
-    align-items: flex-start;
-    padding: var(--space-xl) var(--space-lg);
   }
 }
 
