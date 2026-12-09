@@ -6,6 +6,7 @@ import AccountSettings from './pages/AccountSettings'
 import JobListings from './pages/JobListings'
 import JobListingDetail from './pages/JobListingDetail'
 import Applications from './pages/Applications'
+import Resumes from './pages/Resumes'
 
 function initials(name: string) {
   return name
@@ -33,6 +34,7 @@ export default function App() {
             </Link>
             <nav className="navbar-links">
               <NavLink to="/applications">My Applications</NavLink>
+              <NavLink to="/resumes">My Resumes</NavLink>
               <NavLink to="/jobs">Job Listings</NavLink>
             </nav>
             {userLoading ? (
@@ -72,6 +74,18 @@ export default function App() {
                 <p className="page">Loading account information...</p>
               ) : currentUser ? (
                 <Applications />
+              ) : (
+                <Navigate to="/login" replace />
+              )
+            }
+          />
+          <Route
+            path="/resumes"
+            element={
+              userLoading ? (
+                <p className="page">Loading account information...</p>
+              ) : currentUser ? (
+                <Resumes />
               ) : (
                 <Navigate to="/login" replace />
               )
