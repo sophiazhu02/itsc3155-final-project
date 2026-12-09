@@ -32,7 +32,7 @@ export default function Logo({ variant = 'light', wordmark = true, size = 28 }: 
       <LogoMark variant={variant} size={size} />
       {wordmark && (
         <span className="logo-wordmark" style={{ fontSize: size * 0.75 }}>
-          career<span className="logo-accent">square</span>
+          InThe<span className="logo-accent">Loop</span>
         </span>
       )}
     </span>

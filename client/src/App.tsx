@@ -29,7 +29,7 @@ export default function App() {
       {!isLoginPage && (
         <header className="navbar">
           <div className="navbar-inner">
-            <Link to="/" className="navbar-brand" aria-label="careersquare home">
+            <Link to="/" className="navbar-brand" aria-label="InTheLoop home">
               <Logo size={26} />
             </Link>
             <nav className="navbar-links">

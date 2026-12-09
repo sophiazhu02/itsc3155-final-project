@@ -1,76 +1,51 @@
-/* Styles for the Job Listings pages that index.css doesn't cover yet */
+/* Styles for the Job Listings pages. Tokens are defined in index.css */
 
-.listing-card-link {
+.listing-card-link,
+.listing-card-link:hover {
   color: inherit;
   text-decoration: none;
 }
 
 .back-link {
   display: inline-block;
-  margin-bottom: 16px;
-  color: var(--accent-text);
-  font-size: 14px;
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.back-link:hover {
-  text-decoration: underline;
+  margin-bottom: var(--space-md);
+  font-size: var(--text-sm);
+  font-weight: 500;
 }
 
 .listing-header {
-  margin-bottom: 28px;
-}
-
-.listing-header .page-title {
-  font-size: 30px;
+  margin-bottom: var(--space-xl);
 }
 
 .listing-header a {
   display: inline-block;
-  margin-top: 12px;
-  color: var(--accent-text);
-  font-weight: 600;
+  margin-top: var(--space-sm);
+  font-size: var(--text-sm);
+  font-weight: 700;
 }
 
 .section-title {
-  font-size: 20px;
-  margin: 0 0 14px;
-}
-
-.field textarea {
-  min-height: 110px;
-  padding: 12px 14px;
-  border: 1px solid var(--input-border);
-  border-radius: 8px;
-  background: var(--surface);
-  color: var(--text);
-  font: inherit;
-  font-weight: 400;
-  resize: vertical;
-}
-
-.field textarea:focus {
-  outline: 2px solid var(--accent);
-  outline-offset: -1px;
-  border-color: var(--accent);
+  margin: 0 0 var(--space-sm);
+  font-size: var(--text-heading);
 }
 
 .post-form .field + .field {
-  margin-top: 16px;
+  margin-top: var(--space-md);
 }
 
-.post-card {
-  margin-bottom: 0;
+.listing-list > .post-card {
+  margin-bottom: var(--space-md);
 }
 
 .post-title {
-  font-size: 17px;
-  margin: 0 0 4px;
+  margin: 0 0 var(--space-xxs);
+  font-size: var(--text-subheading);
+  overflow-wrap: anywhere;
 }
 
 .post-content {
-  margin: 12px 0 0;
+  margin: var(--space-sm) 0 0;
+  color: var(--body);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -80,69 +55,74 @@
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 12px;
+  gap: var(--space-sm);
 }
 
 .post-actions {
   display: flex;
-  gap: 8px;
+  gap: var(--space-xs);
 }
 
-.btn-small {
-  padding: 6px 12px;
-  font-size: 13px;
+.post-card .post-error {
+  margin-top: var(--space-sm);
 }
 
-.post-error {
-  margin-top: 12px;
-}
-
-/* Comment thread under each post */
+/* Comment thread under each post: smaller and quieter than the post */
 .comment-thread {
-  margin-top: 16px;
-  padding-top: 14px;
-  border-top: 1px solid var(--border);
+  margin-top: var(--space-lg);
+  padding-top: var(--space-md);
+  border-top: var(--border-row);
 }
 
 .comment-thread-title {
-  font-size: 14px;
-  margin: 0 0 10px;
+  margin: 0 0 var(--space-xs);
+  color: var(--muted);
+  font-size: var(--text-ui-sm);
 }
 
 .comment-list {
   list-style: none;
-  margin: 0 0 12px;
-  padding: 0;
+  margin: 0 0 var(--space-md);
+  padding: 0 0 0 var(--space-md);
+  border-left: 2px solid var(--mint-200);
 }
 
 .comment {
-  padding: 10px 0;
+  padding: var(--space-sm) 0;
 }
 
 .comment + .comment {
-  border-top: 1px solid var(--border);
+  border-top: var(--border-row);
 }
 
-.comment-meta {
-  margin: 0;
+.comment .comment-meta {
+  font-size: var(--text-ui-sm);
+}
+
+.comment-meta strong {
+  color: var(--ink);
+}
+
+/* Keeps the buttons from pushing the comment text down */
+.comment .post-header .post-actions {
+  margin-bottom: -10px;
 }
 
 .comment-content {
-  margin: 6px 0 0;
-  font-size: 14px;
+  margin: var(--space-xxs) 0 0;
+  font-size: var(--text-sm);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
 .field textarea.comment-input {
-  min-height: 60px;
-  padding: 8px 12px;
+  min-height: 64px;
 }
 
 .comment-footer {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
-  margin-top: 8px;
+  gap: var(--space-sm);
+  margin-top: var(--space-xs);
 }

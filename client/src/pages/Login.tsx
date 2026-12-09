@@ -115,7 +115,7 @@ export default function Login() {
           </div>
 
           <h2>{isSignup ? 'Create an account' : 'Welcome back'}</h2>
-          <p>{isSignup ? 'Get started with CareerSquare.' : 'Log in to see your applications.'}</p>
+          <p>{isSignup ? 'Get started with InTheLoop.' : 'Log in to see your applications.'}</p>
 
           <a href="/api/auth/github" className="github-btn">
             <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
