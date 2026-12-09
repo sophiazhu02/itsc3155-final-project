@@ -7,10 +7,6 @@ import JobListings from './pages/JobListings'
 import JobListingDetail from './pages/JobListingDetail'
 import Applications from './pages/Applications'
 
-function Home() {
-  return <h2>Welcome to CareerSquare</h2>
-}
-
 function initials(name: string) {
   return name
     .split(' ')
@@ -22,7 +18,9 @@ function initials(name: string) {
 
 export default function App() {
   const location = useLocation()
-  const isLoginPage = location.pathname === '/login'
+  const isLoginPage =
+    location.pathname === '/login' ||
+    location.pathname === '/'
   const { user: currentUser, loading: userLoading } = useAuth()
 
   return (
@@ -54,7 +52,19 @@ export default function App() {
 
       <main>
         <Routes>
-          <Route path="/" element={<Home />} />
+          <Route
+            path="/"
+            element={
+              userLoading ? (
+                <p className="page">Loading...</p>
+              ) : (
+                <Navigate
+                  to={currentUser ? '/applications' : '/login'}
+                  replace
+                />
+              )
+            }
+          />
           <Route
             path="/applications"
             element={
