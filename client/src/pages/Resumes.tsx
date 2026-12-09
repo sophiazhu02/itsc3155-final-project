@@ -176,7 +176,7 @@ export default function Resumes() {
               maxLength={MAX_RESUME_NAME_LENGTH}
               disabled={uploading}
             />
-            <span className="field-hint">Left blank, the filename is used.</span>
+            <span className="field-hint">If left blank, the filename is used.</span>
           </label>
         </div>
 
