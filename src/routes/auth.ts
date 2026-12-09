@@ -252,6 +252,13 @@ authRouter.get("/github/callback", async (req, res) => {
     await establishUserSession(req, user.id);
     res.redirect(clientRedirectUrl("/jobs"));
   } catch (err) {
+    if (err instanceof HttpError && err.status === 409) {
+      res.redirect(
+        clientRedirectUrl("/login?error=github_email_taken")
+      );
+      return;
+    }
+
     console.error("GitHub OAuth callback failed:", err);
     res.redirect(clientRedirectUrl("/login?error=github_failed"));
   }

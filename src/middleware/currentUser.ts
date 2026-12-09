@@ -1,4 +1,5 @@
-import type { Request, Response } from "express";
+import type { Request, Response, RequestHandler } from "express";
+import { getUserById } from "../dal/users.js";
 import "express-session";
 import { HttpError } from "./errors.js";
 
@@ -59,3 +60,21 @@ export function endSession(req: Request, res: Response): Promise<void> {
     });
   });
 }
+
+export const validateSessionUser: RequestHandler = async (
+  req,
+  _res,
+  next
+) => {
+  const userId = getRequestUserId(req);
+
+  if (userId !== null) {
+    const user = await getUserById(userId);
+
+    if (!user) {
+      delete req.session.userId;
+    }
+  }
+
+  next();
+};
