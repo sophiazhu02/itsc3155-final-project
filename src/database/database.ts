@@ -151,12 +151,14 @@ export type Comment = Selectable<CommentsTable>;
 export type NewComment = Insertable<CommentsTable>;
 export type CommentUpdate = Updateable<CommentsTable>;
 
+export const pool = new Pool({
+  connectionString:
+    process.env.DATABASE_URL ||
+    'postgres://postgres:postgres@localhost:5432/forum',
+});
+
 export const db = new Kysely<Database>({
   dialect: new PostgresDialect({
-    pool: new Pool({
-      connectionString:
-        process.env.DATABASE_URL ||
-        'postgres://postgres:postgres@localhost:5432/forum',
-    }),
+    pool,
   }),
 });
