@@ -6,6 +6,7 @@ import {
   UserUpdate,
   PublicUser,
 } from "../database/database.js";
+import { removeResumeFiles } from "../storage/resumeStorage.js";
 
 // Everything except password_hash
 const publicColumns = [
@@ -117,8 +118,16 @@ export async function deleteUser(id: number): Promise<boolean> {
 // Deletes the account and its private data. Job listings are kept with no
 // creator; posts and comments are kept with no author ("Deleted user").
 // updated_at is left alone so anonymized content doesn't show as edited.
+// Resume files are removed after the commit; a storage failure is only logged.
 export async function deleteUserAccount(id: number): Promise<boolean> {
-  return await db.transaction().execute(async (trx) => {
+  const resumes = await db
+    .selectFrom("resumes")
+    .select("storage_key")
+    .where("user_id", "=", id)
+    .execute();
+  const storageKeys = resumes.map((resume) => resume.storage_key);
+
+  const deleted = await db.transaction().execute(async (trx) => {
     await trx
       .updateTable("job_listings")
       .set({ created_by: null })
@@ -136,7 +145,6 @@ export async function deleteUserAccount(id: number): Promise<boolean> {
       .execute();
     // application_events are ON DELETE CASCADE
     await trx.deleteFrom("applications").where("user_id", "=", id).execute();
-    // TODO: delete stored resume files once object storage exists
     await trx.deleteFrom("resumes").where("user_id", "=", id).execute();
     await trx.deleteFrom("oauth_accounts").where("user_id", "=", id).execute();
 
@@ -146,4 +154,18 @@ export async function deleteUserAccount(id: number): Promise<boolean> {
       .executeTakeFirst();
     return Number(result.numDeletedRows) > 0;
   });
+
+  if (deleted && storageKeys.length > 0) {
+    try {
+      await removeResumeFiles(storageKeys);
+    } catch (err) {
+      console.error(
+        `Resume files left in storage for deleted user ${id}:`,
+        storageKeys,
+        err instanceof Error ? err.message : err,
+      );
+    }
+  }
+
+  return deleted;
 }

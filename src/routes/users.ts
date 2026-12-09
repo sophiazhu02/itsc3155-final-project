@@ -180,8 +180,8 @@ usersRouter.patch("/me", async (req, res) => {
 });
 
 // DELETE /api/users/me
-// Deletes the account, its applications, resumes and GitHub link. Job
-// listings stay; posts and comments stay as "Deleted user". Logs out.
+// Deletes the account, its applications, resumes (rows and files) and GitHub
+// link. Job listings stay; posts and comments stay as "Deleted user". Logs out.
 // Body: { password }, required unless the account is GitHub-only.
 usersRouter.delete("/me", async (req, res) => {
   const userId = requireAuth(req);
