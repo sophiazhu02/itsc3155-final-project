@@ -9,6 +9,7 @@ const OAUTH_ERRORS: Record<string, string> = {
   github_state_mismatch: 'GitHub sign-in session expired. Please try again.',
   github_email_required: 'Your GitHub account needs a verified email address.',
   github_failed: 'Could not sign in with GitHub. Please try again.',
+  github_email_taken: 'An account with this email already exists. Sign in using your original login method.',
 }
 
 export default function Login() {

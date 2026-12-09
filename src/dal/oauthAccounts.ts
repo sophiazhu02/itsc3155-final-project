@@ -1,3 +1,4 @@
+import { HttpError } from "../middleware/errors.js";
 import { db, type PublicUser } from "../database/database.js";
 
 const publicUserColumns = [
@@ -41,23 +42,28 @@ export async function findOrCreateOAuthUser(
         .executeTakeFirstOrThrow();
     }
 
-    let user = await trx
+    const existingUser = await trx
       .selectFrom("users")
       .select(publicUserColumns)
       .where("email", "=", normalizedEmail)
       .executeTakeFirst();
 
-    if (!user) {
-      user = await trx
-        .insertInto("users")
-        .values({
-          name: displayName,
-          email: normalizedEmail,
-          password_hash: null,
-        })
-        .returning(publicUserColumns)
-        .executeTakeFirstOrThrow();
+    if (existingUser) {
+      throw new HttpError(
+        409,
+        "An account with this email already exists."
+      );
     }
+
+    const user = await trx
+      .insertInto("users")
+      .values({
+        name: displayName,
+        email: normalizedEmail,
+        password_hash: null,
+      })
+      .returning(publicUserColumns)
+      .executeTakeFirstOrThrow();
 
     await trx
       .insertInto("oauth_accounts")

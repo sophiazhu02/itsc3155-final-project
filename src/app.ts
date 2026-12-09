@@ -11,6 +11,7 @@ import { resumesRouter } from "./routes/resumes.js";
 import { postsRouter } from "./routes/posts.js";
 import { commentsRouter } from "./routes/comments.js";
 import { errorHandler, notFound } from "./middleware/errors.js";
+import { validateSessionUser } from "./middleware/currentUser.js";
 
 export const app = express();
 
@@ -41,6 +42,7 @@ app.use(
 );
 
 // API routes
+app.use("/api", validateSessionUser);
 app.use("/api/health", healthRouter);
 app.use("/api/auth", authRouter);
 app.use("/api/users", usersRouter);           // Role 4 | Done
