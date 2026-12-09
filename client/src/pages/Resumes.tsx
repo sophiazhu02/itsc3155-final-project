@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import {
+  deleteResume,
   fetchResumes,
   MAX_RESUME_BYTES,
   MAX_RESUME_NAME_LENGTH,
@@ -37,6 +38,8 @@ export default function Resumes() {
   const [uploading, setUploading] = useState(false)
   const [uploadError, setUploadError] = useState('')
   const [message, setMessage] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [actionError, setActionError] = useState('')
   const fileInput = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
@@ -88,6 +91,29 @@ export default function Resumes() {
       setUploadError((err as Error).message)
     } finally {
       setUploading(false)
+    }
+  }
+
+  async function handleDelete(resume: Resume) {
+    if (busy) return
+    if (
+      !window.confirm(
+        `Are you sure you want to delete "${resume.name}"? Applications using it will show "None".`,
+      )
+    ) {
+      return
+    }
+
+    setActionError('')
+    setMessage('')
+    setBusy(true)
+    try {
+      await deleteResume(resume.id)
+      setResumes((current) => current.filter((r) => r.id !== resume.id))
+    } catch (err) {
+      setActionError((err as Error).message)
+    } finally {
+      setBusy(false)
     }
   }
 
@@ -147,6 +173,12 @@ export default function Resumes() {
         <p className="card empty-state">No resumes yet. Upload one to get started.</p>
       )}
 
+      {actionError && (
+        <p className="form-error" role="alert">
+          {actionError}
+        </p>
+      )}
+
       {resumes.length > 0 && (
         <table className="applications-table">
           <thead>
@@ -166,9 +198,19 @@ export default function Resumes() {
                 <td className="application-notes">{resume.original_filename}</td>
                 <td>{formatDate(resume.uploaded_at)}</td>
                 <td>
-                  <a href={resumeFileUrl(resume.id)} target="_blank" rel="noreferrer">
-                    {resume.content_type === 'application/pdf' ? 'Open' : 'Download'}
-                  </a>
+                  <div className="application-actions">
+                    <a href={resumeFileUrl(resume.id)} target="_blank" rel="noreferrer">
+                      {resume.content_type === 'application/pdf' ? 'Open' : 'Download'}
+                    </a>
+                    <button
+                      type="button"
+                      className="delete-button"
+                      onClick={() => handleDelete(resume)}
+                      disabled={busy}
+                    >
+                      Delete
+                    </button>
+                  </div>
                 </td>
               </tr>
             ))}

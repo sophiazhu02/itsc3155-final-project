@@ -34,3 +34,11 @@ export async function uploadResume(file: File, name: string): Promise<Resume> {
   )
   return res.json()
 }
+
+export async function deleteResume(id: number): Promise<void> {
+  await request(
+    `/api/resumes/${id}`,
+    { method: 'DELETE' },
+    'Unable to delete resume. Please try again.',
+  )
+}
