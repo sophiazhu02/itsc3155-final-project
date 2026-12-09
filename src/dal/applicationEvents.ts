@@ -35,10 +35,14 @@ export async function createApplicationEvent(
     .executeTakeFirstOrThrow();
 }
 
-export async function deleteApplicationEvent(id: number): Promise<boolean> {
+export async function deleteApplicationEvent(
+  id: number,
+  applicationId: number,
+): Promise<boolean> {
   const result = await db
     .deleteFrom("application_events")
     .where("id", "=", id)
+    .where("application_id", "=", applicationId)
     .executeTakeFirst();
 
   return Number(result.numDeletedRows) > 0;
