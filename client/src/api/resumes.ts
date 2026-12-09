@@ -35,6 +35,19 @@ export async function uploadResume(file: File, name: string): Promise<Resume> {
   return res.json()
 }
 
+export async function renameResume(id: number, name: string): Promise<Resume> {
+  const res = await request(
+    `/api/resumes/${id}`,
+    {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name }),
+    },
+    'Unable to rename resume. Please try again.',
+  )
+  return res.json()
+}
+
 export async function deleteResume(id: number): Promise<void> {
   await request(
     `/api/resumes/${id}`,

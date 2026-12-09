@@ -4,6 +4,7 @@ import {
   fetchResumes,
   MAX_RESUME_BYTES,
   MAX_RESUME_NAME_LENGTH,
+  renameResume,
   resumeFileUrl,
   uploadResume,
   type Resume,
@@ -39,6 +40,8 @@ export default function Resumes() {
   const [uploadError, setUploadError] = useState('')
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
+  const [renamingId, setRenamingId] = useState<number | null>(null)
+  const [newName, setNewName] = useState('')
   const [actionError, setActionError] = useState('')
   const fileInput = useRef<HTMLInputElement>(null)
 
@@ -91,6 +94,30 @@ export default function Resumes() {
       setUploadError((err as Error).message)
     } finally {
       setUploading(false)
+    }
+  }
+
+  function startRename(resume: Resume) {
+    setActionError('')
+    setRenamingId(resume.id)
+    setNewName(resume.name)
+  }
+
+  async function handleRename(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    if (renamingId === null || busy || !newName.trim()) return
+
+    setActionError('')
+    setMessage('')
+    setBusy(true)
+    try {
+      const updated = await renameResume(renamingId, newName.trim())
+      setResumes((current) => current.map((r) => (r.id === updated.id ? updated : r)))
+      setRenamingId(null)
+    } catch (err) {
+      setActionError((err as Error).message)
+    } finally {
+      setBusy(false)
     }
   }
 
@@ -193,7 +220,24 @@ export default function Resumes() {
             {resumes.map((resume) => (
               <tr key={resume.id}>
                 <td className="application-notes">
-                  <strong>{resume.name}</strong>
+                  {renamingId === resume.id ? (
+                    <form id="rename-resume" className="field" onSubmit={handleRename}>
+                      <input
+                        type="text"
+                        aria-label="Resume name"
+                        value={newName}
+                        onChange={(e) => setNewName(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Escape' && !busy) setRenamingId(null)
+                        }}
+                        maxLength={MAX_RESUME_NAME_LENGTH}
+                        disabled={busy}
+                        autoFocus
+                      />
+                    </form>
+                  ) : (
+                    <strong>{resume.name}</strong>
+                  )}
                 </td>
                 <td className="application-notes">{resume.original_filename}</td>
                 <td>{formatDate(resume.uploaded_at)}</td>
@@ -202,14 +246,46 @@ export default function Resumes() {
                     <a href={resumeFileUrl(resume.id)} target="_blank" rel="noreferrer">
                       {resume.content_type === 'application/pdf' ? 'Open' : 'Download'}
                     </a>
-                    <button
-                      type="button"
-                      className="delete-button"
-                      onClick={() => handleDelete(resume)}
-                      disabled={busy}
-                    >
-                      Delete
-                    </button>
+                    {renamingId === resume.id ? (
+                      <>
+                        <button
+                          key="save"
+                          type="submit"
+                          form="rename-resume"
+                          disabled={busy || !newName.trim()}
+                        >
+                          Save
+                        </button>
+                        <button
+                          key="cancel"
+                          type="button"
+                          onClick={() => setRenamingId(null)}
+                          disabled={busy}
+                        >
+                          Cancel
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <button
+                          key="rename"
+                          type="button"
+                          onClick={() => startRename(resume)}
+                          disabled={busy}
+                        >
+                          Rename
+                        </button>
+                        <button
+                          key="delete"
+                          type="button"
+                          className="delete-button"
+                          onClick={() => handleDelete(resume)}
+                          disabled={busy}
+                        >
+                          Delete
+                        </button>
+                      </>
+                    )}
                   </div>
                 </td>
               </tr>
