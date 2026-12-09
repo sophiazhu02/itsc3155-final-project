@@ -12,6 +12,10 @@ export default defineConfig({
       NODE_ENV: "test",
       DATABASE_URL: testDatabaseUrl,
       SESSION_SECRET: "test-only-session-secret",
+      // Blank so tests never reach the real bucket
+      SUPABASE_URL: "",
+      SUPABASE_SECRET_KEY: "",
+      SUPABASE_BUCKET: "",
     },
   },
 });
