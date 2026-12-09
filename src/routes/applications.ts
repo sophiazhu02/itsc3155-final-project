@@ -11,6 +11,7 @@ import {
   createApplicationEvent,
   deleteApplicationEvent,
 } from "../dal/applicationEvents.js";
+import { getResumeById } from "../dal/resumes.js";
 import { HttpError } from "../middleware/errors.js";
 import { assertOwner, requireAuth } from "../middleware/currentUser.js";
 
@@ -44,6 +45,24 @@ function validateId(raw: string, label = "Application"): number {
   return id;
 }
 
+// Null clears the resume; anything else must be a resume the user owns
+async function validateResumeId(
+  raw: unknown,
+  userId: number,
+): Promise<number | null> {
+  if (raw === undefined || raw === null) return null;
+
+  const id = Number(raw);
+  const resume =
+    Number.isInteger(id) && id >= 1 && id <= 2147483647
+      ? await getResumeById(id)
+      : undefined;
+  if (!resume || resume.user_id !== userId) {
+    throw new HttpError(400, "Resume not found.");
+  }
+  return id;
+}
+
 // GET /api/applications
 applicationsRouter.get("/", async (req, res) => {
   const userId = requireAuth(req);
@@ -73,7 +92,7 @@ applicationsRouter.post("/", async (req, res) => {
   const application = await createApplication({
     user_id: userId,
     job_listing_id,
-    resume_id: resume_id ?? null,
+    resume_id: await validateResumeId(resume_id, userId),
     status: validateStatus(status),
     applied_at: applied_at ? new Date(applied_at) : null,
     notes: notes ?? null,
@@ -87,6 +106,7 @@ applicationsRouter.patch("/:id", async (req, res) => {
   const id = validateId(req.params.id);
   const existing = await getApplicationById(id);
   if (!existing) throw new HttpError(404, "Application not found");
+  const userId = requireAuth(req);
   assertOwner(req, existing.user_id);
 
   const { status, resume_id, notes, share_insights, applied_at } = req.body ?? {};
@@ -95,7 +115,9 @@ applicationsRouter.patch("/:id", async (req, res) => {
   if (status !== undefined) {
     updates.status = validateStatus(status);
   }
-  if ("resume_id" in (req.body ?? {})) updates.resume_id = resume_id ?? null;
+  if ("resume_id" in (req.body ?? {})) {
+    updates.resume_id = await validateResumeId(resume_id, userId);
+  }
   if ("notes" in (req.body ?? {})) updates.notes = notes ?? null;
   if (typeof share_insights === "boolean") updates.share_insights = share_insights;
   if ("applied_at" in (req.body ?? {})) updates.applied_at = applied_at ? new Date(applied_at) : null;
