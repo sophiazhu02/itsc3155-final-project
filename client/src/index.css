@@ -1009,33 +1009,76 @@ textarea:focus-visible {
   display: flex;
   flex-direction: column;
   padding: var(--space-section);
-  background: var(--primary-deep);
-  color: var(--on-primary);
+  background: var(--mint-50);
+  border-right: 1px solid var(--mint-200);
+}
+
+/* One centered column, so the logo, headline and preview share a left edge */
+.auth-left > * {
+  width: 100%;
+  max-width: 480px;
+  margin-inline: auto;
 }
 
 .brand {
-  margin: 0;
+  margin-block: 0;
   line-height: 1;
 }
 
 .auth-left h1 {
-  margin: auto 0 var(--space-lg);
-  color: var(--on-primary);
-  font-size: clamp(var(--text-title), 3vw, var(--text-display));
+  margin-block: auto var(--space-md);
+  font-size: clamp(var(--text-title), 2.8vw, var(--text-display));
   line-height: 1.2;
 }
 
 .auth-left p {
-  max-width: 480px;
-  margin: 0 0 auto;
-  color: var(--mint-100);
+  margin-block: 0 var(--space-xxl);
+  color: var(--body);
 }
 
+/* Static sample of the tracker */
+.auth-preview {
+  margin-block: 0 auto;
+  padding: 0;
+  list-style: none;
+  background: var(--canvas);
+  border: var(--border-card);
+  border-radius: var(--radius-card);
+}
+
+.auth-preview li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-md) var(--space-lg);
+}
+
+.auth-preview li + li {
+  border-top: var(--border-row);
+}
+
+.auth-preview strong,
+.auth-preview div > span {
+  display: block;
+  font-size: var(--text-sm);
+}
+
+.auth-preview strong {
+  color: var(--ink);
+}
+
+.auth-preview div > span {
+  color: var(--muted);
+  font-size: var(--text-ui-sm);
+}
+
+/* Fixed top offset, so the tabs stay put when the form changes height */
 .auth-right {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
-  padding: var(--space-section);
+  padding: max(var(--space-section), calc(50vh - 280px)) var(--space-section) var(--space-section);
 }
 
 .auth-form {
@@ -1045,7 +1088,7 @@ textarea:focus-visible {
 
 .auth-tabs {
   display: flex;
-  margin-bottom: var(--space-xxl);
+  margin-bottom: var(--space-xl);
   border-bottom: var(--border-card);
 }
 
@@ -1079,7 +1122,7 @@ textarea:focus-visible {
 }
 
 .auth-form p {
-  margin: 0 0 var(--space-xl);
+  margin: 0 0 var(--space-lg);
   color: var(--muted);
   font-size: var(--text-sm);
 }
@@ -1118,7 +1161,7 @@ textarea:focus-visible {
   display: flex;
   align-items: center;
   gap: var(--space-sm);
-  margin: var(--space-lg) 0;
+  margin: var(--space-md) 0;
   color: var(--muted);
   font-size: var(--text-ui-sm);
 }
@@ -1178,15 +1221,24 @@ textarea:focus-visible {
   }
 
   .auth-left {
-    padding: var(--space-xl) var(--space-lg);
+    padding: var(--space-lg);
+    border-right: 0;
+    border-bottom: 1px solid var(--mint-200);
   }
 
   .auth-left h1 {
-    margin: var(--space-xl) 0 var(--space-xs);
+    margin-block: var(--space-md) 0;
+    font-size: var(--text-heading);
   }
 
-  .auth-left p {
-    font-size: var(--text-sm);
+  .auth-left > *,
+  .auth-form {
+    max-width: 400px;
+  }
+
+  .auth-left p,
+  .auth-preview {
+    display: none;
   }
 
   .auth-right {

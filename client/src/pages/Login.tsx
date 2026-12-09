@@ -77,7 +77,7 @@ export default function Login() {
     <div className="auth-page">
       <section className="auth-left">
         <h2 className="brand">
-          <Logo variant="dark" size={30} />
+          <Logo size={30} />
         </h2>
 
         <h1>
@@ -93,6 +93,30 @@ export default function Login() {
           and see what other applicants are saying about the
           same job listing.
         </p>
+
+        <ul className="auth-preview" aria-hidden="true">
+          <li>
+            <div>
+              <strong>Software Engineer Intern</strong>
+              <span>Northline Bank</span>
+            </div>
+            <span className="status-badge status-interviewing">Interviewing</span>
+          </li>
+          <li>
+            <div>
+              <strong>Data Analyst Intern</strong>
+              <span>Piedmont Health</span>
+            </div>
+            <span className="status-badge status-applied">Applied</span>
+          </li>
+          <li>
+            <div>
+              <strong>Frontend Developer Intern</strong>
+              <span>Ardent Software</span>
+            </div>
+            <span className="status-badge status-offer">Offer</span>
+          </li>
+        </ul>
       </section>
 
       <section className="auth-right">
