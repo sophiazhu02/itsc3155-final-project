@@ -885,6 +885,7 @@ body {
 }
 
 .application-actions {
+  align-items: center;
   display: flex;
   gap: 8px;
   margin-top: 0 !important;
