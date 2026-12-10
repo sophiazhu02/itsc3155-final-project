@@ -1278,7 +1278,7 @@ textarea:focus-visible {
     gap: var(--space-xs);
   }
 
-  /* Just the bracket mark on small screens */
+  /* Just the loop mark on small screens */
   .navbar-brand .logo-wordmark {
     display: none;
   }
