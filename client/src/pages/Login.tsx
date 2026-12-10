@@ -77,22 +77,44 @@ export default function Login() {
     <div className="auth-page">
       <section className="auth-left">
         <h2 className="brand">
-          <Logo variant="dark" size={30} />
+          <Logo size={30} />
         </h2>
 
         <h1>
-          Track every application.
+          Track your applications.
           <br />
-          Hear from everyone
-          <br />
-          applying with you.
+          Hear from the people applying with you.
         </h1>
 
         <p>
-          Keep your statuses, notes and resumes in one place,
+          Keep your applications, resumes and notes in one place,
           and see what other applicants are saying about the
           same job listing.
         </p>
+
+        <ul className="auth-preview" aria-hidden="true">
+          <li>
+            <div>
+              <strong>Software Engineer Intern</strong>
+              <span>Northline Bank</span>
+            </div>
+            <span className="status-badge status-interviewing">Interviewing</span>
+          </li>
+          <li>
+            <div>
+              <strong>Data Analyst Intern</strong>
+              <span>Piedmont Health</span>
+            </div>
+            <span className="status-badge status-applied">Applied</span>
+          </li>
+          <li>
+            <div>
+              <strong>Frontend Developer Intern</strong>
+              <span>Ardent Software</span>
+            </div>
+            <span className="status-badge status-offer">Offer</span>
+          </li>
+        </ul>
       </section>
 
       <section className="auth-right">
@@ -115,7 +137,7 @@ export default function Login() {
           </div>
 
           <h2>{isSignup ? 'Create an account' : 'Welcome back'}</h2>
-          <p>{isSignup ? 'Get started with CareerSquare.' : 'Log in to see your applications.'}</p>
+          <p>{isSignup ? 'Get started with InTheLoop.' : 'Log in to see your applications.'}</p>
 
           <a href="/api/auth/github" className="github-btn">
             <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
@@ -145,7 +167,7 @@ export default function Login() {
               Email
               <input
                 type="email"
-                placeholder="you@charlotte.edu"
+                placeholder="you@example.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 autoComplete="email"

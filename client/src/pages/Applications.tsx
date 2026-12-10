@@ -390,7 +390,11 @@ export default function Applications() {
                 </strong>
                 <div>{application.company}</div>
               </td>
-              <td>{application.status}</td>
+              <td>
+                <span className={`status-badge status-${(application.status ?? '').toLowerCase().replaceAll(' ', '-')}`}>
+                  {application.status}
+                </span>
+              </td>
               <td>{application.appliedAt || '—'}</td>
               <td className="application-notes">
                 {application.resumeId === null ? (
