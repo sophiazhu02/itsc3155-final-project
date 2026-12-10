@@ -998,40 +998,145 @@ textarea:focus-visible {
 
 /* ---------- Login & signup ---------- */
 
-/* Fixed top offset, so the header stays put when the form changes height */
 .auth-page {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  min-height: 100vh;
+  background: var(--canvas);
+}
+
+.auth-left {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: var(--space-section) clamp(var(--space-xl), 3.1vw, 64px);
+  background: var(--mint-50);
+  border-right: 1px solid var(--mint-200);
+}
+
+.auth-left > * {
+  width: 100%;
+  max-width: 660px;
+}
+
+.brand {
+  margin-block: 0;
+  line-height: 1;
+}
+
+.auth-left h1 {
+  max-width: 10em;
+  /* Lines up with the form on tall windows */
+  margin-block: max(var(--space-section), calc(50vh - 354px)) var(--space-md);
+  font-size: clamp(var(--text-title), min(3.9vw, 7vh), 64px);
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+}
+
+.auth-left p {
+  margin-block: 0 var(--space-xxl);
+  color: var(--body);
+}
+
+/* Static sample of the tracker */
+.auth-preview {
+  margin-block: 0 auto;
+  padding: 0;
+  list-style: none;
+  background: var(--canvas);
+  border: var(--border-card);
+  border-radius: var(--radius-card);
+}
+
+.auth-preview li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-md) var(--space-lg);
+}
+
+.auth-preview li + li {
+  border-top: var(--border-row);
+}
+
+.auth-preview strong,
+.auth-preview div > span {
+  display: block;
+  font-size: var(--text-sm);
+}
+
+.auth-preview strong {
+  color: var(--ink);
+}
+
+.auth-preview div > span {
+  color: var(--muted);
+  font-size: var(--text-ui-sm);
+}
+
+/* Fixed top offset, so the tabs stay put when the form changes height */
+.auth-right {
   display: flex;
   align-items: flex-start;
   justify-content: center;
-  min-height: 100vh;
-  padding: var(--space-section) var(--space-lg);
-  background: var(--canvas);
+  padding: max(var(--space-section), calc(50vh - 280px)) var(--space-section) var(--space-section);
 }
 
 .auth-form {
   width: 100%;
-  max-width: 360px;
+  max-width: 400px;
 }
 
-.auth-header {
+.auth-tabs {
+  display: flex;
   margin-bottom: var(--space-xl);
-  text-align: center;
+  border-bottom: var(--border-card);
 }
 
-.auth-header h1 {
-  margin: var(--space-md) 0 0;
-  font-size: var(--text-heading);
+.auth-tabs button {
+  flex: 1;
+  min-height: 44px;
+  margin-bottom: -1px;
+  padding: var(--space-xs);
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+.auth-tabs button:hover {
+  background: var(--mint-50);
+  color: var(--primary-deep);
+}
+
+.auth-tabs button.active {
+  border-bottom-color: var(--primary);
+  color: var(--primary-deep);
+}
+
+.auth-form h2 {
+  margin: 0 0 var(--space-xxs);
+  font-size: var(--text-title);
+  line-height: 1.25;
+}
+
+.auth-form p {
+  margin: 0 0 var(--space-lg);
+  color: var(--muted);
+  font-size: var(--text-sm);
 }
 
 /* Login, signup and GitHub messages */
 .auth-form p[role="status"] {
-  margin: 0 0 var(--space-md);
+  margin: var(--space-md) 0 0;
   padding: var(--space-sm) var(--space-md);
   border: var(--border-card);
   border-radius: var(--radius-card);
   background: var(--canvas-soft);
   color: var(--ink);
-  font-size: var(--text-sm);
   font-weight: 500;
 }
 
@@ -1048,6 +1153,11 @@ textarea:focus-visible {
 .submit-btn,
 .github-btn {
   width: 100%;
+}
+
+.github-btn,
+.github-btn:hover {
+  color: var(--ink);
 }
 
 .submit-btn {
@@ -1071,24 +1181,11 @@ textarea:focus-visible {
   background: var(--hairline-strong);
 }
 
-.auth-switch {
-  margin: var(--space-lg) 0 0;
-  font-size: var(--text-sm);
-  text-align: center;
-}
-
-.auth-switch button {
-  padding: var(--space-xs) 0;
-  border: 0;
-  background: none;
-  color: var(--primary);
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
-.auth-switch button:hover {
-  color: var(--primary-deep);
+/* Short windows: two sample rows, so the page doesn't scroll */
+@media (max-height: 800px) {
+  .auth-preview li:last-child {
+    display: none;
+  }
 }
 
 /* ---------- Small screens ---------- */
@@ -1130,6 +1227,40 @@ textarea:focus-visible {
 
   .applications-table .application-notes {
     min-width: 160px;
+  }
+
+  .auth-page {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+  }
+
+  .auth-left {
+    padding: var(--space-lg);
+    border-right: 0;
+    border-bottom: 1px solid var(--mint-200);
+  }
+
+  .auth-left h1 {
+    max-width: none;
+    margin-block: var(--space-md) 0;
+    font-size: var(--text-heading);
+    letter-spacing: 0;
+    line-height: 1.2;
+  }
+
+  .auth-left > *,
+  .auth-form {
+    max-width: 400px;
+  }
+
+  .auth-left p,
+  .auth-preview {
+    display: none;
+  }
+
+  .auth-right {
+    align-items: flex-start;
+    padding: var(--space-xl) var(--space-lg);
   }
 }
 
